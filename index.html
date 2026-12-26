@@ -1,0 +1,938 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f8f2e8">
+<meta name="description" content="Jamie的晚饭 · 两个人一起决定今晚吃什么。">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Jamie的晚饭</title>
+<style>
+:root{--bg:#f8f4ed;--paper:#fffdf9;--ink:#302b25;--muted:#887f73;--orange:#d97745;--orange2:#f2dfd1;--line:#eee5da;--green:#647b58;--shadow:0 12px 32px #59452a12}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}button:disabled{opacity:.55;cursor:wait}
+.app{max-width:760px;margin:auto;min-height:100vh;padding:env(safe-area-inset-top) 18px calc(90px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;padding:22px 2px 18px}
+.brand small{color:var(--muted);letter-spacing:2px;font-size:10px}.brand h1{font-size:25px;margin:4px 0 0;letter-spacing:1px}
+.avatar{width:42px;height:42px;border-radius:15px;background:#f0dfcf;display:grid;place-items:center;font-size:22px}
+.eyebrow{color:var(--orange);font-size:12px;font-weight:700;letter-spacing:1px}
+.hero{background:linear-gradient(125deg,#f1d9c5,#f7e9d8 55%,#e8e4d3);border-radius:26px;padding:22px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.hero:after{content:"🍲";position:absolute;right:15px;bottom:0;font-size:106px;opacity:.82;transform:rotate(-9deg)}
+.hero h2{font-size:24px;line-height:1.35;max-width:68%;margin:9px 0 6px}
+.hero p{font-size:13px;color:#76695d;margin:0 0 18px;max-width:72%}
+.primary{background:var(--orange);color:white;padding:12px 17px;border-radius:14px;font-weight:650;box-shadow:0 5px 14px #bd704533}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:25px 2px 13px}
+.section-head h3{font-size:17px;margin:0}.section-head button,.link{color:var(--orange);background:none;font-size:13px}
+.meals{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.meal{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:13px 11px;min-height:112px}
+.meal .emoji{font-size:25px}.meal b{display:block;font-size:13px;margin:7px 0 3px}.meal small{color:var(--muted);font-size:11px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:15px;box-shadow:var(--shadow)}
+.quick{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.quick button{background:var(--paper);border:1px solid var(--line);border-radius:17px;padding:14px;text-align:left;color:var(--ink)}
+.quick span{font-size:22px;display:block;margin-bottom:7px}.quick b{font-size:13px}.quick small{display:block;color:var(--muted);margin-top:3px}
+nav{position:fixed;z-index:5;bottom:0;left:0;right:0;background:#fffdf9ed;backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:10px max(16px,calc((100vw - 720px)/2)) calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:space-around}
+nav button{background:none;color:#9a9084;font-size:11px;display:grid;gap:4px;justify-items:center;min-width:52px}nav button span{font-size:20px}nav button.active{color:var(--orange);font-weight:700}
+.page{display:none}.page.active{display:block}
+.recipe-list{display:grid;gap:10px}.recipe{display:flex;gap:12px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:17px;padding:10px}
+.photo{width:70px;height:70px;border-radius:13px;background:#f3e6d8;display:grid;place-items:center;font-size:30px;flex-shrink:0;overflow:hidden}.photo img{width:100%;height:100%;object-fit:cover}
+.recipe-info{min-width:0;flex:1}.recipe-info b{display:block}.recipe-info small{color:var(--muted);display:block;margin-top:5px}.recipe-actions{display:flex;gap:7px}.tiny{background:#f7eee5;color:#8c6248;border-radius:10px;padding:8px;font-size:12px}
+.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:12px;color:var(--muted)}.field input,.field textarea,.field select{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fffdf9;color:var(--ink);outline-color:var(--orange)}textarea{min-height:82px;resize:vertical}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form-actions{display:flex;gap:9px;margin-top:15px;flex-wrap:wrap}.secondary{background:#f2ece4;color:#655b50;padding:12px 16px;border-radius:13px}
+.tag{display:inline-block;background:#f6eee5;color:#916d53;padding:5px 9px;border-radius:20px;font-size:11px;margin:3px 4px 0 0}
+.empty{text-align:center;padding:28px 10px;color:var(--muted);font-size:13px}
+.week{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.day{background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:12px}.day b{font-size:13px}.day p{font-size:12px;color:var(--muted);line-height:1.7;margin:7px 0 0}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#332d27;color:white;padding:10px 15px;border-radius:20px;font-size:12px;display:none;z-index:30;max-width:90vw;text-align:center}
+.modal{position:fixed;inset:0;background:#211b1680;display:none;align-items:flex-end;justify-content:center;z-index:20;padding:12px}.modal.show{display:flex}.sheet{width:min(100%,600px);max-height:90vh;overflow:auto;background:var(--bg);border-radius:24px;padding:20px}
+.sheet-head{display:flex;justify-content:space-between;align-items:center}.sheet-head h3{margin:0}.close{background:#eee5da;border-radius:50%;width:32px;height:32px}
+.screen{position:fixed;inset:0;background:var(--bg);z-index:15;display:none;overflow:auto;padding:24px 18px}.screen.show{display:block}
+.screen-inner{max-width:460px;margin:6vh auto 0}
+.screen h2{font-size:27px;margin:8px 0}.screen p{color:var(--muted);font-size:13px;line-height:1.7}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:#f2ece4;border-radius:14px;padding:4px;margin:18px 0 6px}
+.tabs button{background:none;padding:10px;border-radius:11px;color:var(--muted);font-weight:650}.tabs button.active{background:var(--paper);color:var(--orange);box-shadow:var(--shadow)}
+.wide{width:100%;margin-top:8px}
+.choice-row{display:flex;gap:9px}.choice-row select{flex:1;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fffdf9;color:var(--ink)}
+.choice-list{display:grid;gap:8px;margin-top:12px}.choice-item{display:flex;justify-content:space-between;gap:10px;background:#fbf6ee;border:1px solid var(--line);border-radius:13px;padding:11px 13px;font-size:13px}
+.choice-item small{color:var(--muted)}
+.history-day{margin:18px 2px 9px;font-size:14px;font-weight:700}
+.history-item{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:11px 13px;font-size:14px;margin-bottom:8px}
+.history-item small{display:block;color:var(--muted);margin-top:3px;font-size:12px}
+.recent-hint{font-size:12px;color:var(--muted);line-height:1.7}
+.invite{display:flex;gap:9px;align-items:center}.invite code{flex:1;background:#f7eee5;border-radius:11px;padding:11px;font-size:15px;letter-spacing:1px;word-break:break-all}
+.detail-photo{width:100%;max-height:300px;object-fit:cover;border-radius:17px;margin:12px 0}
+.detail-text{white-space:pre-wrap;font-size:14px;line-height:1.75;color:#4c443a}
+.muted{color:var(--muted);font-size:13px;line-height:1.7}
+
+/* ===== 美化升级 ===== */
+:root{--shadow:0 10px 30px rgba(120,80,40,.10);--shadow-sm:0 4px 14px rgba(120,80,40,.08)}
+body{background:linear-gradient(180deg,#faf3e7 0%,#f8f4ed 220px)}
+header{padding:26px 2px 16px}
+.brand h1{font-size:27px;font-weight:800;letter-spacing:.5px}
+.brand small{letter-spacing:3px}
+.avatar{width:46px;height:46px;border-radius:16px;background:linear-gradient(135deg,#f6e3cd,#eed3b8);box-shadow:var(--shadow-sm)}
+.hero{background:linear-gradient(125deg,#f3d7bd 0%,#f8e8d5 48%,#e9e7d2 100%);border-radius:28px;padding:26px 22px;box-shadow:var(--shadow)}
+.hero h2{font-size:26px;font-weight:800;letter-spacing:.5px}
+.primary{border-radius:15px;padding:12px 18px;transition:transform .15s ease,box-shadow .15s ease}
+.primary:active{transform:scale(.97)}
+.secondary{border-radius:15px;transition:transform .15s ease}
+.secondary:active{transform:scale(.97)}
+.section-head{margin:28px 2px 13px}
+.section-head h3{font-size:18px;font-weight:750}
+.card{border-radius:22px;padding:17px;box-shadow:var(--shadow-sm)}
+.dinner-card{background:linear-gradient(160deg,#fff8ef,#fffdf9 60%);border:1.5px solid #f0d9bf;box-shadow:var(--shadow)}
+.choice-item{background:#fff;border-radius:15px;padding:12px 14px;box-shadow:var(--shadow-sm)}
+.meal{border-radius:20px;box-shadow:var(--shadow-sm)}
+.quick button{border-radius:19px;padding:16px;box-shadow:var(--shadow-sm);transition:transform .15s ease}
+.quick button:active{transform:scale(.97)}
+.recipe{border-radius:20px;padding:11px;box-shadow:var(--shadow-sm);align-items:center}
+.photo{width:76px;height:76px;border-radius:16px}
+.recipe-info b{font-size:16px}
+.chip{display:inline-block;background:var(--orange2);color:#a35a2e;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:650;margin-top:5px}
+.recipe-meta{color:var(--muted);font-size:12px;margin-top:5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tiny{border-radius:11px;padding:8px 10px}
+.day{border-radius:18px;box-shadow:var(--shadow-sm)}
+nav{padding-top:8px}
+nav button{border-radius:999px;padding:7px 4px;transition:background .2s ease,color .2s ease}
+nav button.active{background:var(--orange2);color:#b05e2f}
+.page.active{animation:pageIn .28s ease both}
+@keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.empty{padding:36px 14px;font-size:14px;line-height:1.8}
+.history-timeline{position:relative;margin-left:8px;padding-left:20px;border-left:2px solid #efdfca}
+.history-day{position:relative;margin:22px 2px 10px}
+.history-day:before{content:"";position:absolute;left:-27px;top:3px;width:12px;height:12px;border-radius:50%;background:var(--orange);border:3px solid #f8f4ed;box-shadow:0 0 0 2px #efdfca}
+.history-item{border-radius:16px;box-shadow:var(--shadow-sm)}
+.field input,.field textarea,.field select{border-radius:14px}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:#e8b98d;box-shadow:0 0 0 3px #f6e3cd;outline:none}
+.nutrition-hint{font-size:12px;line-height:1.7;color:var(--muted);background:#fbf3e8;border:1px dashed #ecd9bf;border-radius:13px;padding:9px 12px;margin:-4px 0 12px;display:none}
+.nutrition-hint.show{display:block}
+.nutrition-hint b{color:#a35a2e}
+.nutrition-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+.nutrition-cell{background:#fbf3e8;border-radius:15px;padding:11px 6px;text-align:center}
+.nutrition-cell b{display:block;font-size:16px;color:#a35a2e}
+.nutrition-cell small{color:var(--muted);font-size:11px}
+.sheet{border-radius:26px 26px 20px 20px;box-shadow:var(--shadow)}
+.modal.show .sheet{animation:sheetIn .25s ease both}
+@keyframes sheetIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.toast{border-radius:999px;padding:11px 18px;font-size:13px;box-shadow:var(--shadow)}
+
+@media(min-width:650px){.app{padding-top:18px}.hero{padding:30px}.hero h2{font-size:29px}.meals{gap:14px}}
+</style>
+</head>
+<body>
+
+<!-- 登录 / 注册 -->
+<section id="authScreen" class="screen">
+  <div class="screen-inner">
+    <div class="eyebrow">JAMIE'S DINNER</div>
+    <h2>Jamie的晚饭 🍊</h2>
+    <p>两个人一起管理菜谱，一起决定今晚吃什么。登录后菜谱会同步到云端，你和Jamie都能看到。</p>
+    <div class="tabs">
+      <button id="tabSignIn" class="active" onclick="setAuthMode('signin')">登录</button>
+      <button id="tabSignUp" onclick="setAuthMode('signup')">注册</button>
+    </div>
+    <form onsubmit="submitAuth(event)">
+      <div class="field"><label>邮箱</label><input id="authEmail" type="email" required autocomplete="email" placeholder="you@example.com"></div>
+      <div class="field"><label>密码</label><input id="authPassword" type="password" required minlength="6" autocomplete="current-password" placeholder="至少6位"></div>
+      <button class="primary wide" id="authSubmit" type="submit">登录</button>
+    </form>
+    <p id="authHint" class="muted"></p>
+  </div>
+</section>
+
+<!-- 创建 / 加入家庭 -->
+<section id="householdScreen" class="screen">
+  <div class="screen-inner">
+    <div class="eyebrow">先安个家</div>
+    <h2>创建或加入家庭 🏠</h2>
+    <p>菜谱和晚餐选择都放在家庭里共享。一个人先创建家庭，拿到邀请码，另一个人用邀请码加入。</p>
+    <div class="card">
+      <p><b>创建家庭</b></p>
+      <div class="field"><label>家庭名称</label><input id="householdName" value="Jamie的晚饭"></div>
+      <button class="primary wide" id="createHouseholdBtn" onclick="createHousehold()">创建家庭</button>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <p><b>用邀请码加入</b></p>
+      <div class="field"><label>邀请码</label><input id="joinCode" placeholder="输入对方给你的邀请码"></div>
+      <button class="secondary wide" id="joinHouseholdBtn" onclick="joinHousehold()">加入家庭</button>
+    </div>
+    <button class="link" style="margin-top:16px" onclick="signOut()">退出登录</button>
+  </div>
+</section>
+
+<div class="app" id="mainApp" style="display:none">
+<header><div class="brand"><small>JAMIE'S DINNER</small><h1>Jamie的晚饭 <span style="font-size:15px">🍊</span></h1></div><div class="avatar">👨‍🍳</div></header>
+<main>
+<section id="home" class="page active">
+<div class="hero"><div class="eyebrow" id="todayLabel">今天 · 好好吃饭</div><h2>今晚吃什么，<br>两个人一起决定。</h2><p>菜谱在云端同步，Jamie选了什么，你马上就能看到。</p><button class="primary" onclick="recommend()">🎲 帮我决定今天吃什么</button></div>
+
+<div class="section-head"><h3>🍽️ 今晚吃什么</h3><button onclick="loadChoices()">刷新 ↻</button></div>
+<div class="card dinner-card">
+  <div class="choice-row">
+    <select id="dinnerSelect"><option value="">先添加菜谱</option></select>
+    <button class="primary" id="saveChoiceBtn" onclick="saveChoice()">就它了</button>
+  </div>
+  <div class="choice-list" id="choiceList"><div class="empty">今晚还没人选菜，来当第一个吧 ✨</div></div>
+</div>
+
+<div class="section-head"><h3>今日菜单</h3><button onclick="makeWeek()">生成一周菜单 →</button></div>
+<div class="meals" id="todayMeals"></div>
+<div class="section-head"><h3>快捷入口</h3></div>
+<div class="quick">
+<button onclick="openAdd()"><span>✍️</span><b>添加一道菜</b><small>把拿手菜收进菜谱</small></button>
+<button onclick="showPage('recipes')"><span>📖</span><b>我们的菜谱</b><small>两个人共享的私房菜</small></button>
+<button onclick="recommend()"><span>🎲</span><b>随机推荐</b><small>今天不再纠结</small></button>
+<button onclick="showPage('week')"><span>🗓️</span><b>每周菜单</b><small>提前安排一周三餐</small></button>
+</div>
+</section>
+
+<section id="recipes" class="page">
+<div class="section-head"><h3>我们的菜谱 <span id="recipeCount" style="color:#9a9084;font-size:12px;font-weight:400"></span></h3><button onclick="openAdd()">＋ 添加菜谱</button></div>
+<div class="field"><input id="search" placeholder="🔍 搜索菜名或食材" oninput="renderRecipes()"></div>
+<div id="recipeList" class="recipe-list"></div>
+</section>
+
+<section id="week" class="page">
+<div class="section-head"><h3>本周菜单</h3><button onclick="makeWeek()">重新安排 ↻</button></div>
+<p style="color:var(--muted);font-size:13px">从你们的菜谱中搭配，随时可以重新抽选。</p><div id="weekList" class="week"></div>
+</section>
+
+<section id="history" class="page">
+<div class="section-head"><h3>饮食记录</h3><button onclick="openHistoryAdd()">＋ 补记一餐</button></div>
+<div class="card" id="recentHintCard" style="display:none"><p style="margin:0 0 4px">🕐 <b>最近三天吃过</b></p><div class="recent-hint" id="recentHint"></div></div>
+<div id="historyList"></div>
+</section>
+
+<section id="profile" class="page">
+<div class="section-head"><h3>我的小厨房</h3></div>
+<div class="card">
+<p>👨‍🍳 <b>Jamie's Chef 👨‍🍳</b></p>
+<p class="muted" id="profileEmail"></p>
+<p class="muted" id="profileHousehold"></p>
+<p style="font-size:13px;margin:14px 0 7px"><b>家庭邀请码</b> <span style="color:var(--muted)">（发给Jamie，她注册后用这个码加入）</span></p>
+<div class="invite"><code id="inviteCode">—</code><button class="tiny" onclick="copyInvite()">复制</button></div>
+</div>
+<div class="card" style="margin-top:12px">
+<p>🥘 <b>菜谱数据</b></p><p class="muted">菜谱保存在云端，你和Jamie实时共享。导入旧版备份可以把以前的六道菜谱搬进来（同名菜谱会自动跳过，不会重复）。</p>
+<div class="form-actions"><button class="primary" onclick="exportData()">导出备份</button><button class="secondary" onclick="document.getElementById('importFile').click()">导入旧备份</button><input type="file" id="importFile" accept="application/json" hidden onchange="importData(event)"></div>
+</div>
+<div class="card" style="margin-top:12px">
+<p>🔔 <b>晚餐提醒</b></p><p class="muted">Jamie选了今晚吃什么时，这里会弹出提醒。开启浏览器通知后，应用开着或装到主屏幕时还能收到系统通知。</p>
+<div class="form-actions"><button class="primary" id="notifyBtn" onclick="enableNotifications()">开启晚餐提醒</button></div>
+<p class="muted" id="notifyStatus"></p>
+</div>
+<div class="card" style="margin-top:12px"><p>📱 <b>安装到手机</b></p><p class="muted">将应用部署到支持 HTTPS 的网站后，安卓可通过浏览器菜单安装；iPhone 可在 Safari 中点“分享”→“添加到主屏幕”。</p></div>
+<div class="form-actions"><button class="secondary" onclick="signOut()">退出登录</button></div>
+</section>
+</main>
+</div>
+
+<nav id="bottomNav" style="display:none">
+<button class="active" data-page="home" onclick="showPage('home')"><span>⌂</span>首页</button>
+<button data-page="recipes" onclick="showPage('recipes')"><span>▤</span>菜谱</button>
+<button data-page="week" onclick="showPage('week')"><span>▦</span>菜单</button>
+<button data-page="history" onclick="showPage('history')"><span>✎</span>记录</button>
+<button data-page="profile" onclick="showPage('profile')"><span>♡</span>我的</button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<div class="modal" id="modal"><div class="sheet"><div class="sheet-head"><h3 id="modalTitle">添加一道菜</h3><button class="close" onclick="closeModal()">×</button></div>
+<form id="recipeForm" onsubmit="saveRecipe(event)">
+<input type="hidden" id="editId">
+<div class="field"><label>菜品名称 *</label><input id="name" required placeholder="例如：番茄炒蛋"></div>
+<div class="grid2">
+<div class="field"><label>分类</label><select id="category"><option>家常菜</option><option>荤菜</option><option>素菜</option><option>汤羹</option><option>主食</option><option>早餐</option><option>甜品</option></select></div>
+<div class="field"><label>份量（人份）</label><input id="servings" type="number" min="1" step="1" value="2"></div>
+</div>
+<div class="field"><label>简单介绍</label><input id="description" placeholder="一句话介绍这道菜"></div>
+<div class="field"><label>食材及用量（填好用量会自动估算营养）</label><textarea id="ingredients" oninput="autoNutrition()" placeholder="每行一种，例如：&#10;番茄 2个&#10;鸡蛋 3个"></textarea></div>
+<div class="nutrition-hint" id="nutritionHint"></div>
+<div class="grid2">
+<div class="field"><label>烹饪工具</label><input id="tools" placeholder="例如：炒锅"></div>
+<div class="field"><label>烹饪时间（分钟）</label><input id="cookTime" type="number" min="0" step="1" placeholder="例如：20"></div>
+</div>
+<div class="field"><label>制作步骤</label><textarea id="steps" placeholder="写下你的拿手做法……"></textarea></div>
+<div class="grid2">
+<div class="field"><label>热量（千卡）</label><input id="calories" type="number" min="0" step="any"></div>
+<div class="field"><label>蛋白质（克）</label><input id="protein" type="number" min="0" step="any"></div>
+<div class="field"><label>脂肪（克）</label><input id="fat" type="number" min="0" step="any"></div>
+<div class="field"><label>碳水化合物（克）</label><input id="carbohydrates" type="number" min="0" step="any"></div>
+</div>
+<div class="field"><label>菜品图片（可选，会压缩后同步到云端）</label><input id="photoInput" type="file" accept="image/*"></div>
+<div class="form-actions"><button class="primary" type="submit">保存菜谱</button><button class="secondary" type="button" onclick="closeModal()">取消</button></div>
+</form></div></div>
+
+<div class="modal" id="historyModal"><div class="sheet"><div class="sheet-head"><h3>补记一餐</h3><button class="close" onclick="closeHistoryAdd()">×</button></div>
+<form id="historyForm" onsubmit="saveHistory(event)">
+<div class="field"><label>日期</label><input id="historyDate" type="date" required></div>
+<div class="field"><label>从菜谱里选（可选）</label><select id="historyRecipe" onchange="pickHistoryRecipe()"><option value="">手动填写菜名</option></select></div>
+<div class="field"><label>菜名 *</label><input id="historyDish" required placeholder="例如：红烧排骨"></div>
+<div class="field"><label>备注（可选）</label><input id="historyNote" placeholder="例如：Jamie说好吃"></div>
+<div class="form-actions"><button class="primary" type="submit">保存记录</button><button class="secondary" type="button" onclick="closeHistoryAdd()">取消</button></div>
+</form></div></div>
+
+<div class="modal" id="detailModal"><div class="sheet"><div class="sheet-head"><h3 id="detailTitle">菜谱详情</h3><button class="close" onclick="closeDetail()">×</button></div>
+<div id="detailBody"></div>
+</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL='https://btjmikryfjlwdsysolkq.supabase.co';
+const SUPABASE_KEY='sb_publishable_9usWgnz75ub4vEDgu3y-Xg_mlWRAFZQ';
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const WEEK_KEY='jamie-dinner-week-v1';
+let user=null, household=null, recipes=[], choices=[], history=[], authMode='signin';
+let week=[]; try{week=JSON.parse(localStorage.getItem(WEEK_KEY)||'[]')}catch(e){week=[]}
+let realtimeChannel=null;
+const $=id=>document.getElementById(id);
+const emojis={'荤菜':'🥩','素菜':'🥬','汤羹':'🍲','主食':'🍚','早餐':'🥚','甜品':'🍮','家常菜':'🍳'};
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toast(s){const t=$('toast');t.textContent=s;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',2600)}
+function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function numOrNull(v){const n=parseFloat(v);return Number.isFinite(n)?n:null}
+function intOrNull(v){const n=parseInt(v,10);return Number.isFinite(n)?n:null}
+
+/* ---------- 营养自动估算 ---------- */
+// 每100克：[热量千卡, 蛋白质克, 脂肪克, 碳水克]（常见家常食材标准值，估算用）
+const NUTRITION_TABLE=[
+  [['豆腐'],[84,8.1,3.7,4.2]],
+  [['鸡腿肉','鸡腿'],[160,18,9,0]],
+  [['鸡胸肉'],[118,24.6,1.9,0]],
+  [['鸡肉'],[146,19.3,6.7,0]],
+  [['排骨'],[264,18.3,20.4,0]],
+  [['五花肉'],[395,13.2,37,2.4]],
+  [['瘦肉','猪肉','肉沫','肉末'],[180,18,11,1]],
+  [['牛肉'],[125,19.9,4.2,2]],
+  [['鸡蛋','蛋'],[144,13.3,8.8,2.8]],
+  [['土豆'],[81,2,0.2,17.2]],
+  [['米饭'],[116,2.6,0.3,25.9]],
+  [['大米'],[346,7.4,0.8,77.9]],
+  [['面条','挂面'],[300,10,1.5,64]],
+  [['米粉'],[346,7.8,0.6,79]],
+  [['青椒'],[22,1,0.2,5.3]],
+  [['辣椒'],[40,1.9,0.2,8.9]],
+  [['西红柿','番茄'],[19,0.9,0.2,3.9]],
+  [['豆角','四季豆'],[30,2,0.2,6.2]],
+  [['小白菜'],[13,1.5,0.3,2.1]],
+  [['青菜'],[20,1.9,0.3,3.2]],
+  [['食用油','菜籽油','花生油','色拉油'],[899,0,99.9,0]],
+  [['郫县豆瓣','豆瓣酱','豆瓣'],[178,6,8,18]],
+  [['面粉'],[364,11.2,1.5,73.6]],
+  [['鱼'],[105,17,4,0]],
+  [['虾'],[93,18.6,0.8,2.8]],
+  [['牛奶'],[54,3,3.2,3.4]],
+  [['洋葱'],[39,1.1,0.2,8]],
+  [['胡萝卜'],[32,1,0.2,7.9]],
+  [['黄瓜'],[16,0.8,0.2,2.9]],
+  [['茄子'],[23,1.1,0.2,4.9]],
+  [['包菜','卷心菜'],[24,1.3,0.2,4.6]],
+  [['大白菜','白菜'],[13,1.5,0.3,2.1]],
+  [['香菇'],[19,2.2,0.3,3.3]],
+  [['木耳'],[21,1.5,0.2,6]],
+  [['粉丝','粉条'],[338,0.8,0.1,83]],
+  [['年糕'],[154,3.2,0.6,33]],
+  [['饺子皮'],[280,8,1,58]],
+  [['西葫芦'],[19,0.8,0.2,3.8]],
+  [['韭黄','韭菜'],[25,2.4,0.4,4.6]],
+  [['酸菜'],[20,1.5,0.3,3.5]],
+  [['生抽','酱油'],[53,5.6,0.1,7.2]],
+  [['白糖','糖'],[400,0,0,99.9]],
+  [['盐'],[0,0,0,0]],
+];
+const PIECE_GRAMS={'鸡蛋':50,'蛋':50,'鸡腿':150,'鸡腿肉':150,'西红柿':150,'番茄':150,'土豆':150,'青椒':80,'洋葱':150,'胡萝卜':100,'黄瓜':150,'茄子':200,'包菜':500,'白菜':500,'大白菜':500,'豆腐':350,'鱼':500,'排骨':100};
+function matchNutrition(name){
+  const clean=name.replace(/[\s：:、，,。·\-—()（）]/g,'');
+  if(!clean)return null;
+  let best=null;
+  for(const [names,vals] of NUTRITION_TABLE){
+    for(const key of names){
+      if(clean.includes(key)||(clean.length>=2&&key.includes(clean))){
+        if(!best||key.length>best.key.length)best={key,vals};
+      }
+    }
+  }
+  return best;
+}
+function parseIngredients(text){
+  const items=[];
+  const segments=String(text||'').split(/[\n;；]+/).map(x=>x.trim()).filter(Boolean);
+  for(const seg of segments){
+    // 一行里可能用逗号分隔多种食材
+    let parts=seg.split(/[,，、]+/).map(x=>x.trim()).filter(Boolean);
+    // 无数字的空格分隔行（如「面条 土豆 豆角」）按空格拆
+    parts=parts.flatMap(x=>/\d/.test(x)?[x]:x.split(/\s+/).filter(Boolean));
+    for(const part of parts){
+      const m=part.match(/(\d+(?:\.\d+)?)\s*(kg|公斤|斤|g|克|ml|毫升|l|升|个|只|根|勺|汤匙|茶匙|片|块|碗|把|颗|头)?/i);
+      let name=part, grams=null, assumed=false;
+      if(m){
+        name=part.replace(m[0],'').trim();
+        const amount=parseFloat(m[1]), unit=(m[2]||'g').toLowerCase();
+        const hit=matchNutrition(name);
+        if(unit==='kg'||unit==='公斤')grams=amount*1000;
+        else if(unit==='斤')grams=amount*500;
+        else if(unit==='g'||unit==='克')grams=amount;
+        else if(unit==='ml'||unit==='毫升')grams=amount*((hit&&hit.vals[2]>90)?0.92:1);
+        else if(unit==='l'||unit==='升')grams=amount*1000;
+        else if(unit==='勺'||unit==='汤匙')grams=amount*15*((hit&&hit.vals[2]>90)?0.92:1);
+        else if(unit==='茶匙')grams=amount*5;
+        else grams=amount*((hit&&PIECE_GRAMS[hit.key])||100);
+      }
+      name=name.replace(/[\s：:]+$/,'').trim();
+      if(!name)continue;
+      const hit=matchNutrition(name);
+      if(grams==null){grams=100;assumed=true}
+      items.push({name,grams,assumed,hit});
+    }
+  }
+  return items;
+}
+function autoNutrition(fill=true){
+  const hint=$('nutritionHint');
+  const text=$('ingredients')?$('ingredients').value:'';
+  if(!text.trim()){if(hint){hint.classList.remove('show');hint.innerHTML=''}return}
+  const items=parseIngredients(text);
+  const totals=[0,0,0,0], matched=[], unmatched=[];
+  for(const it of items){
+    if(it.hit){
+      it.hit.vals.forEach((v,i)=>totals[i]+=v*it.grams/100);
+      matched.push(it.name+' '+Math.round(it.grams)+'g'+(it.assumed?'（按100g估）':''));
+    }else unmatched.push(it.name);
+  }
+  if(fill&&matched.length){
+    $('calories').value=Math.round(totals[0]);
+    $('protein').value=Math.round(totals[1]*10)/10;
+    $('fat').value=Math.round(totals[2]*10)/10;
+    $('carbohydrates').value=Math.round(totals[3]*10)/10;
+  }
+  if(hint){
+    let html='';
+    if(matched.length)html+='🔢 <b>已自动估算</b>：'+esc(matched.join('、'))+'。营养数值可手动改，改食材会自动重算。';
+    if(unmatched.length)html+=(html?'<br>':'')+'未识别（未计入）：'+esc(unmatched.join('、'))+'，可以手动补营养数值。';
+    hint.innerHTML=html;
+    hint.classList.toggle('show',!!html);
+  }
+}
+
+/* ---------- 晚餐提醒 ---------- */
+let lastDinnerNotify={name:'',at:0};
+function updateNotifyStatus(){
+  const el=$('notifyStatus'),btn=$('notifyBtn');
+  if(!el)return;
+  try{
+    if(!('Notification' in window)){el.textContent='这个浏览器不支持系统通知，应用开着时仍会弹出页面提醒。';if(btn)btn.disabled=true;return}
+    if(Notification.permission==='granted'){el.textContent='✅ 已开启：Jamie选菜时会收到提醒。';if(btn)btn.textContent='提醒已开启'}
+    else if(Notification.permission==='denied'){el.textContent='通知已被浏览器拒绝，可在浏览器网站设置里重新允许；应用开着时仍有页面提醒。'}
+    else el.textContent='还没开启，点上面按钮开启。';
+  }catch(e){el.textContent='应用开着时会有页面提醒。'}
+}
+async function enableNotifications(){
+  try{
+    if(!('Notification' in window)){toast('这个浏览器不支持系统通知，页面提醒仍然有效');return}
+    const perm=await Notification.requestPermission();
+    updateNotifyStatus();
+    toast(perm==='granted'?'晚餐提醒已开启 🔔':'还没开启通知，页面提醒仍然有效');
+    if(perm==='granted'){try{new Notification('Jamie的晚饭',{body:'提醒已开启，Jamie选菜时你会收到通知 🍽️'})}catch(e){}}
+  }catch(e){toast('开启失败，页面提醒仍然有效')}
+}
+function notifyDinner(dishName){
+  lastDinnerNotify={name:dishName,at:Date.now()};
+  toast('🍽️ Jamie选了今晚吃：'+dishName);
+  try{
+    if('Notification' in window&&Notification.permission==='granted'){
+      new Notification('Jamie的晚饭',{body:'Jamie选了今晚吃：'+dishName+' 🍽️'});
+    }
+  }catch(e){}
+}
+
+
+/* ---------- 认证 ---------- */
+function setAuthMode(mode){authMode=mode;$('tabSignIn').classList.toggle('active',mode==='signin');$('tabSignUp').classList.toggle('active',mode==='signup');$('authSubmit').textContent=mode==='signin'?'登录':'注册';$('authPassword').autocomplete=mode==='signin'?'current-password':'new-password';$('authHint').textContent=''}
+async function submitAuth(e){
+  e.preventDefault();
+  const email=$('authEmail').value.trim(), password=$('authPassword').value;
+  const btn=$('authSubmit');btn.disabled=true;btn.textContent='请稍等…';
+  try{
+    if(authMode==='signup'){
+      const {data,error}=await sb.auth.signUp({email,password});
+      if(error)throw error;
+      if(!data.session){
+        $('authHint').textContent='注册成功！我们已向你的邮箱发送确认邮件，请点开邮件里的链接确认，然后回来登录。';
+        toast('请去邮箱确认后再登录');
+        setAuthMode('signin');
+        return;
+      }
+      toast('注册成功，欢迎来到Jamie的晚饭！');
+    }else{
+      const {error}=await sb.auth.signInWithPassword({email,password});
+      if(error)throw error;
+      toast('登录成功');
+    }
+  }catch(err){
+    console.error(err);
+    const msg=String(err.message||err);
+    if(/invalid login credentials/i.test(msg))toast('邮箱或密码不正确');
+    else if(/email not confirmed/i.test(msg))toast('邮箱还没确认，请先点开确认邮件里的链接');
+    else if(/already registered/i.test(msg))toast('这个邮箱已经注册过了，请直接登录');
+    else toast('出错了：'+msg);
+  }finally{btn.disabled=false;btn.textContent=authMode==='signin'?'登录':'注册'}
+}
+async function signOut(){await sb.auth.signOut();user=null;household=null;recipes=[];choices=[];stopRealtime();showScreen('auth')}
+
+function showScreen(which){
+  $('authScreen').classList.toggle('show',which==='auth');
+  $('householdScreen').classList.toggle('show',which==='household');
+  $('mainApp').style.display=which==='main'?'':'none';
+  $('bottomNav').style.display=which==='main'?'flex':'none';
+}
+
+/* ---------- 家庭 ---------- */
+async function loadHousehold(){
+  const {data:member,error}=await sb.from('household_members').select('household_id,role').eq('user_id',user.id).limit(1).maybeSingle();
+  if(error)throw error;
+  if(!member){household=null;return null}
+  const {data:hh,error:e2}=await sb.from('households').select('id,name,invite_code').eq('id',member.household_id).maybeSingle();
+  if(e2)throw e2;
+  household=hh||{id:member.household_id,name:'Jamie的晚饭',invite_code:''};
+  return household;
+}
+async function createHousehold(){
+  const name=$('householdName').value.trim()||'Jamie的晚饭';
+  const btn=$('createHouseholdBtn');btn.disabled=true;btn.textContent='正在创建…';
+  try{
+    const {error}=await sb.rpc('create_household',{household_name:name});
+    if(error){
+      // 参数名可能不同，换一种常见命名重试
+      const retry=await sb.rpc('create_household',{name});
+      if(retry.error)throw retry.error;
+    }
+    await enterApp();
+    toast('家庭创建成功！邀请码在「我的」页面');
+  }catch(err){console.error(err);toast('创建失败：'+(err.message||err))}
+  finally{btn.disabled=false;btn.textContent='创建家庭'}
+}
+async function joinHousehold(){
+  const code=$('joinCode').value.trim();
+  if(!code){toast('先输入邀请码');return}
+  const btn=$('joinHouseholdBtn');btn.disabled=true;btn.textContent='正在加入…';
+  try{
+    const {error}=await sb.rpc('join_household',{invite_code:code});
+    if(error){
+      const retry=await sb.rpc('join_household',{code});
+      if(retry.error)throw retry.error;
+    }
+    await enterApp();
+    toast('加入成功，欢迎回家！');
+  }catch(err){console.error(err);toast('加入失败，请检查邀请码是否正确')}
+  finally{btn.disabled=false;btn.textContent='加入家庭'}
+}
+function copyInvite(){
+  const code=$('inviteCode').textContent.trim();
+  if(!code||code==='—'){toast('还没有邀请码');return}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(code).then(()=>toast('邀请码已复制')).catch(()=>toast('复制失败，请长按手动复制'));
+  }else toast('请长按邀请码手动复制');
+}
+
+/* ---------- 数据加载 ---------- */
+async function enterApp(){
+  const hh=await loadHousehold();
+  if(!hh){showScreen('household');return}
+  showScreen('main');
+  $('profileEmail').textContent='登录邮箱：'+(user.email||'');
+  $('profileHousehold').textContent='家庭：'+(household.name||'Jamie的晚饭');
+  $('inviteCode').textContent=household.invite_code||'—';
+  updateNotifyStatus();
+  await Promise.all([loadRecipes(),loadChoices(),loadHistory()]);
+  renderHome();renderRecipes();renderWeek();renderChoices();
+  startRealtime();
+}
+async function loadRecipes(){
+  const {data,error}=await sb.from('recipes').select('*').eq('household_id',household.id).order('created_at',{ascending:false});
+  if(error){console.error(error);toast('菜谱加载失败：'+error.message);return}
+  recipes=data||[];
+}
+async function loadChoices(){
+  if(!household)return;
+  const {data,error}=await sb.from('dinner_choices').select('*').eq('household_id',household.id).order('created_at',{ascending:false}).limit(30);
+  if(error){console.error(error);return}
+  const today=todayStr();
+  choices=(data||[]).filter(c=>{
+    if(c.choice_date)return String(c.choice_date).slice(0,10)===today;
+    if(c.created_at)return new Date(c.created_at).toDateString()===new Date().toDateString();
+    return true;
+  });
+  renderChoices();
+}
+function startRealtime(){
+  stopRealtime();
+  try{
+    realtimeChannel=sb.channel('jamie-dinner-'+household.id)
+      .on('postgres_changes',{event:'*',schema:'public',table:'dinner_choices',filter:'household_id=eq.'+household.id},async(payload)=>{
+        await loadChoices();
+        try{
+          const row=payload&&payload.new;
+          if(payload&&payload.eventType==='INSERT'&&row&&user&&row.chosen_by&&row.chosen_by!==user.id){
+            let r=recipes.find(x=>x.id===row.recipe_id);
+            if(!r){await loadRecipes();r=recipes.find(x=>x.id===row.recipe_id)}
+            notifyDinner(r?r.name:'一道菜');
+          }
+        }catch(e){console.warn('晚餐提醒失败',e)}
+      })
+      .on('postgres_changes',{event:'*',schema:'public',table:'meal_history',filter:'household_id=eq.'+household.id},(payload)=>{
+        loadHistory();
+        try{
+          const row=payload&&payload.new;
+          if(payload&&payload.eventType==='INSERT'&&row&&user&&row.created_by&&row.created_by!==user.id){
+            const dup=row.dish_name===lastDinnerNotify.name&&(Date.now()-lastDinnerNotify.at)<15000;
+            if(!dup)toast('📝 Jamie记录了：'+(row.dish_name||'一餐'));
+          }
+        }catch(e){}
+      })
+      .on('postgres_changes',{event:'*',schema:'public',table:'recipes',filter:'household_id=eq.'+household.id},async()=>{await loadRecipes();renderRecipes();renderHome()})
+      .subscribe();
+  }catch(e){console.warn('实时订阅不可用',e)}
+}
+function stopRealtime(){if(realtimeChannel){try{sb.removeChannel(realtimeChannel)}catch(e){}realtimeChannel=null}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&household){loadRecipes().then(()=>{renderRecipes();renderHome()});loadChoices();loadHistory()}});
+
+/* ---------- 今晚吃什么 ---------- */
+function renderChoices(){
+  const sel=$('dinnerSelect');
+  if(sel){
+    const cur=sel.value;
+    sel.innerHTML=recipes.length?recipes.map(r=>`<option value="${r.id}">${esc(r.name)}</option>`).join(''):'<option value="">先添加菜谱</option>';
+    if(cur&&recipes.some(r=>r.id===cur))sel.value=cur;
+  }
+  const list=$('choiceList');if(!list)return;
+  if(!choices.length){list.innerHTML='<div class="empty">今晚还没人选菜，来当第一个吧 ✨</div>';return}
+  list.innerHTML=choices.map(c=>{
+    const r=recipes.find(x=>x.id===c.recipe_id);
+    const who=c.chosen_by===user.id?'你':'Jamie';
+    const time=c.created_at?new Date(c.created_at).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}):'';
+    return `<div class="choice-item"><span>🍽️ <b>${esc(r?r.name:'一道菜')}</b></span><small>${who}选的 ${time}</small></div>`;
+  }).join('');
+}
+async function saveChoice(){
+  const recipeId=$('dinnerSelect').value;
+  if(!recipeId){toast('先添加一道菜谱吧');return}
+  const btn=$('saveChoiceBtn');btn.disabled=true;btn.textContent='保存中…';
+  try{
+    const base={household_id:household.id,recipe_id:recipeId,chosen_by:user.id};
+    let {error}=await sb.from('dinner_choices').insert({...base,choice_date:todayStr()});
+    if(error&&/choice_date|column/i.test(error.message||'')){
+      ({error}=await sb.from('dinner_choices').insert(base));
+    }
+    if(error)throw error;
+    await loadChoices();
+    const r=recipes.find(x=>x.id===recipeId);
+    if(r)autoRecordHistory(r);
+    toast('今晚就吃'+(r?r.name:'它')+'啦！');
+  }catch(err){console.error(err);toast('保存失败：'+(err.message||err))}
+  finally{btn.disabled=false;btn.textContent='就它了'}
+}
+
+/* ---------- 饮食记录 ---------- */
+async function loadHistory(){
+  if(!household)return;
+  const {data,error}=await sb.from('meal_history').select('*').eq('household_id',household.id).order('eat_date',{ascending:false}).order('created_at',{ascending:false}).limit(200);
+  if(error){console.error(error);return}
+  history=data||[];
+  renderHistory();
+}
+function fmtDate(ds){
+  const d=new Date(ds+'T00:00:00');
+  const wk=['周日','周一','周二','周三','周四','周五','周六'][d.getDay()];
+  const today=todayStr();
+  const y=new Date();y.setDate(y.getDate()-1);
+  const yStr=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');
+  let label=(d.getMonth()+1)+'月'+d.getDate()+'日 '+wk;
+  if(ds===today)label+='（今天）';else if(ds===yStr)label+='（昨天）';
+  return label;
+}
+function renderHistory(){
+  const list=$('historyList');if(!list)return;
+  // 最近三天提示
+  const hintCard=$('recentHintCard'),hint=$('recentHint');
+  if(hintCard&&hint){
+    const days=[0,1,2].map(i=>{const d=new Date();d.setDate(d.getDate()-i);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')});
+    const lines=days.map(ds=>{
+      const dishes=history.filter(h=>String(h.eat_date).slice(0,10)===ds).map(h=>h.dish_name);
+      return dishes.length?fmtDate(ds)+'：'+dishes.join('、'):null;
+    }).filter(Boolean);
+    if(lines.length){hintCard.style.display='';hint.innerHTML=lines.map(esc).join('<br>')+'<br>选菜时尽量避开这些，就不会连着吃重复啦。'}
+    else hintCard.style.display='none';
+  }
+  if(!history.length){list.innerHTML='<div class="empty">还没有记录。选一次「今晚吃什么」会自动记下来，也可以点右上角补记以前吃过的 ✨</div>';return}
+  const groups={};
+  history.forEach(h=>{const ds=String(h.eat_date).slice(0,10);(groups[ds]=groups[ds]||[]).push(h)});
+  list.innerHTML='<div class="history-timeline">'+Object.keys(groups).sort().reverse().map(ds=>
+    '<div class="history-day">'+esc(fmtDate(ds))+'</div>'+
+    groups[ds].map(h=>`<div class="history-item"><div><b>🍽️ ${esc(h.dish_name)}</b>${h.note?'<small>'+esc(h.note)+'</small>':''}</div><button class="tiny" onclick="deleteHistory('${h.id}')">删除</button></div>`).join('')
+  ).join('')+'</div>';
+}
+function openHistoryAdd(){
+  $('historyForm').reset();
+  $('historyDate').value=todayStr();
+  const sel=$('historyRecipe');
+  sel.innerHTML='<option value="">手动填写菜名</option>'+recipes.map(r=>`<option value="${r.id}">${esc(r.name)}</option>`).join('');
+  $('historyModal').classList.add('show');
+}
+function closeHistoryAdd(){$('historyModal').classList.remove('show')}
+function pickHistoryRecipe(){
+  const r=recipes.find(x=>x.id===$('historyRecipe').value);
+  if(r)$('historyDish').value=r.name;
+}
+async function saveHistory(e){
+  e.preventDefault();
+  const dish=$('historyDish').value.trim();
+  if(!dish){toast('请填写菜名');return}
+  const btn=$('historyForm').querySelector('[type=submit]');btn.disabled=true;btn.textContent='保存中…';
+  try{
+    const {error}=await sb.from('meal_history').insert({
+      household_id:household.id,
+      eat_date:$('historyDate').value||todayStr(),
+      dish_name:dish,
+      recipe_id:$('historyRecipe').value||null,
+      note:$('historyNote').value.trim()||null,
+      created_by:user.id
+    });
+    if(error)throw error;
+    closeHistoryAdd();
+    await loadHistory();
+    toast('记好了：'+dish);
+  }catch(err){console.error(err);toast('保存失败：'+(err.message||err))}
+  finally{btn.disabled=false;btn.textContent='保存记录'}
+}
+async function deleteHistory(id){
+  const h=history.find(x=>x.id===id);
+  if(!confirm('确定删除这条记录吗？'+(h?'（'+h.dish_name+'）':'')))return;
+  const {error}=await sb.from('meal_history').delete().eq('id',id);
+  if(error){toast('删除失败：'+error.message);return}
+  await loadHistory();
+  toast('记录已删除');
+}
+async function autoRecordHistory(recipe){
+  try{
+    const today=todayStr();
+    const {data:existing}=await sb.from('meal_history').select('id')
+      .eq('household_id',household.id).eq('eat_date',today).eq('dish_name',recipe.name).limit(1);
+    if(existing&&existing.length)return;
+    await sb.from('meal_history').insert({
+      household_id:household.id,eat_date:today,dish_name:recipe.name,
+      recipe_id:recipe.id,created_by:user.id
+    });
+    loadHistory();
+  }catch(e){console.warn('自动记录失败（不影响选菜）',e)}
+}
+
+/* ---------- 菜谱 ---------- */
+function showPage(p){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));$(p).classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));if(p==='recipes')renderRecipes();if(p==='week')renderWeek();if(p==='history')loadHistory()}
+function openAdd(){$('recipeForm').reset();$('editId').value='';$('servings').value=2;autoNutrition(false);$('modalTitle').textContent='添加一道菜';$('modal').classList.add('show')}
+function closeModal(){$('modal').classList.remove('show')}
+function closeDetail(){$('detailModal').classList.remove('show')}
+function imageToSmallJpeg(source){return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>{try{const max=900,scale=Math.min(1,max/Math.max(img.width,img.height));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));const ctx=canvas.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);resolve(canvas.toDataURL('image/jpeg',0.7))}catch(err){reject(err)}};img.onerror=()=>reject(new Error('图片读取失败'));img.src=source})}
+function fileAsDataURL(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('图片读取失败'));reader.readAsDataURL(file)})}
+
+async function saveRecipe(e){
+  e.preventDefault();
+  const btn=$('recipeForm').querySelector('[type=submit]');btn.disabled=true;btn.textContent='正在保存…';
+  try{
+    const id=$('editId').value||null;
+    const old=id?recipes.find(r=>r.id===id):null;
+    const data={
+      household_id:household.id,
+      name:$('name').value.trim(),
+      category:$('category').value,
+      description:$('description').value.trim()||null,
+      ingredients:$('ingredients').value||null,
+      tools:$('tools').value.trim()||null,
+      cook_time:intOrNull($('cookTime').value),
+      servings:intOrNull($('servings').value)||2,
+      steps:$('steps').value||null,
+      calories:numOrNull($('calories').value),
+      protein:numOrNull($('protein').value),
+      fat:numOrNull($('fat').value),
+      carbohydrates:numOrNull($('carbohydrates').value),
+      photo_url:old?old.photo_url:null,
+      created_by:user.id
+    };
+    const file=$('photoInput').files[0];
+    if(file)data.photo_url=await imageToSmallJpeg(await fileAsDataURL(file));
+    let error;
+    if(id){({error}=await sb.from('recipes').update(data).eq('id',id))}
+    else{({error}=await sb.from('recipes').insert(data))}
+    if(error)throw error;
+    closeModal();
+    await loadRecipes();renderRecipes();renderHome();renderChoices();
+    toast('菜谱保存好了，Jamie也能看到了！');
+  }catch(err){console.error(err);toast('保存失败：'+(err.message||err))}
+  finally{btn.disabled=false;btn.textContent='保存菜谱'}
+}
+function renderRecipes(){
+  const q=($('search')?.value||'').toLowerCase();
+  const arr=recipes.filter(r=>(r.name+(r.ingredients||'')).toLowerCase().includes(q));
+  $('recipeCount').textContent=`(${recipes.length} 道)`;
+  $('recipeList').innerHTML=arr.length?arr.map(r=>`<div class="recipe"><div class="photo">${r.photo_url?`<img src="${esc(r.photo_url)}" alt="">`:emojis[r.category]||'🍽️'}</div><div class="recipe-info"><b>${esc(r.name)}</b><span class="chip">${esc(r.category||'家常菜')}</span>${r.calories!=null?'<span class="chip">'+Math.round(r.calories)+' 千卡</span>':''}<span class="recipe-meta">${r.cook_time?r.cook_time+'分钟 · ':''}${esc((r.ingredients||'暂无食材').replace(/\n/g,'、').slice(0,28))}</span></div><div class="recipe-actions"><button class="tiny" onclick="editRecipe('${r.id}')">编辑</button><button class="tiny" onclick="viewRecipe('${r.id}')">详情</button><button class="tiny" onclick="deleteRecipe('${r.id}')">删除</button></div></div>`).join(''):'<div class="empty">还没有菜谱，添加你们的第一道拿手菜吧 ✨</div>';
+}
+function editRecipe(id){
+  const r=recipes.find(x=>x.id===id);if(!r)return;
+  openAdd();$('modalTitle').textContent='编辑菜谱';$('editId').value=r.id;
+  $('name').value=r.name||'';$('category').value=r.category||'家常菜';
+  $('description').value=r.description||'';$('ingredients').value=r.ingredients||'';
+  $('tools').value=r.tools||'';$('cookTime').value=r.cook_time??'';
+  $('servings').value=r.servings??2;$('steps').value=r.steps||'';
+  $('calories').value=r.calories??'';$('protein').value=r.protein??'';
+  $('fat').value=r.fat??'';$('carbohydrates').value=r.carbohydrates??'';
+  autoNutrition(false);
+}
+function viewRecipe(id){
+  const r=recipes.find(x=>x.id===id);if(!r)return;
+  $('detailTitle').textContent=r.name;
+  const tags=[r.category,r.cook_time?r.cook_time+'分钟':null,r.servings?r.servings+'人份':null,r.tools].filter(Boolean).map(t=>`<span class="tag">${esc(t)}</span>`).join('');
+  const srv=r.servings||2;
+  const per=v=>v==null?'—':Math.round(v/srv*10)/10;
+  const nutrition=(r.calories!=null||r.protein!=null||r.fat!=null||r.carbohydrates!=null)?`
+    <div class="nutrition-grid">
+      <div class="nutrition-cell"><b>${r.calories!=null?Math.round(r.calories):'—'}</b><small>热量 千卡</small></div>
+      <div class="nutrition-cell"><b>${r.protein??'—'}</b><small>蛋白质 克</small></div>
+      <div class="nutrition-cell"><b>${r.fat??'—'}</b><small>脂肪 克</small></div>
+      <div class="nutrition-cell"><b>${r.carbohydrates??'—'}</b><small>碳水 克</small></div>
+    </div>
+    <p class="muted" style="margin-top:-6px">每人份（${srv}人份）：热量 ${per(r.calories)} 千卡 · 蛋白质 ${per(r.protein)} 克 · 脂肪 ${per(r.fat)} 克 · 碳水 ${per(r.carbohydrates)} 克</p>`:'';
+  $('detailBody').innerHTML=`
+    ${r.photo_url?`<img class="detail-photo" src="${esc(r.photo_url)}" alt="">`:''}
+    <div>${tags}</div>
+    ${r.description?`<p class="detail-text">${esc(r.description)}</p>`:''}
+    ${nutrition}
+    <h4>食材及用量</h4><p class="detail-text">${esc(r.ingredients||'未填写')}</p>
+    <h4>制作步骤</h4><p class="detail-text">${esc(r.steps||'未填写')}</p>
+    <div class="form-actions"><button class="primary" onclick="closeDetail();document.getElementById('dinnerSelect').value='${r.id}';showPage('home');saveChoice()">今晚就吃它</button><button class="secondary" onclick="closeDetail();editRecipe('${r.id}')">编辑</button></div>`;
+  $('detailModal').classList.add('show');
+}
+async function deleteRecipe(id){
+  const r=recipes.find(x=>x.id===id);if(!r)return;
+  if(!confirm(`确定删除“${r.name}”吗？删除后你和Jamie都看不到了，建议先导出备份。`))return;
+  const {error}=await sb.from('recipes').delete().eq('id',id);
+  if(error){toast('删除失败：'+error.message);return}
+  await loadRecipes();renderRecipes();renderHome();renderChoices();
+  toast('菜谱已删除');
+}
+
+/* ---------- 首页 / 菜单 ---------- */
+function pickFor(slot){
+  const pool=recipes.filter(r=>slot==='早餐'?['早餐','主食'].includes(r.category):slot==='午餐'?r.category!=='甜品':r.category!=='早餐');
+  const use=pool.length?pool:recipes;
+  return use.length?use[Math.floor(Math.random()*use.length)]:null;
+}
+function renderHome(){
+  const d=new Date();
+  $('todayLabel').textContent=`${d.getMonth()+1}月${d.getDate()}日 · 今天好好吃饭`;
+  const slots=['早餐','午餐','晚餐'];
+  const chosen=slots.map((s,i)=>{
+    const pool=recipes.filter(r=>s==='早餐'?['早餐','主食'].includes(r.category):s==='午餐'?r.category!=='甜品':r.category!=='早餐');
+    const use=pool.length?pool:recipes;
+    return use.length?use[(d.getDate()+i*3)%use.length]:null;
+  });
+  $('todayMeals').innerHTML=slots.map((s,i)=>`<div class="meal"><div class="emoji">${chosen[i]?(emojis[chosen[i].category]||'🍽️'):'🍽️'}</div><b>${s}</b><small>${chosen[i]?esc(chosen[i].name):'等待添加菜谱'}</small></div>`).join('');
+}
+function recommend(){
+  if(!recipes.length){toast('先添加几道拿手菜吧！');openAdd();return}
+  const slots=['早餐','午餐','晚餐'];
+  const picks=slots.map(s=>pickFor(s));
+  $('todayMeals').innerHTML=slots.map((s,i)=>`<div class="meal"><div class="emoji">${emojis[picks[i].category]||'🍽️'}</div><b>${s}</b><small>${esc(picks[i].name)}</small></div>`).join('');
+  const dinner=picks[2];
+  if(dinner)$('dinnerSelect').value=dinner.id;
+  toast('今天的菜单安排好啦，晚餐已帮你选好，点「就它了」确认');
+}
+function makeWeek(){
+  if(!recipes.length){toast('先添加几道菜，才能安排菜单');showPage('recipes');return}
+  const days=['周一','周二','周三','周四','周五','周六','周日'];
+  week=days.map(day=>({day,meals:[pickFor('早餐').name,pickFor('午餐').name,pickFor('晚餐').name]}));
+  localStorage.setItem(WEEK_KEY,JSON.stringify(week));
+  renderWeek();showPage('week');toast('一周菜单已生成！');
+}
+function renderWeek(){
+  if(!week.length){$('weekList').innerHTML='<div class="empty" style="grid-column:1/-1">还没有本周菜单，点击右上角生成吧。</div>';return}
+  $('weekList').innerHTML=week.map(d=>`<div class="day"><b>${esc(d.day)}</b><p>🍳 ${esc(d.meals[0])}<br>🥗 ${esc(d.meals[1])}<br>🍲 ${esc(d.meals[2])}</p></div>`).join('');
+}
+
+/* ---------- 导入 / 导出 ---------- */
+function exportData(){
+  const out={
+    recipes:recipes.map(r=>({
+      id:r.id,name:r.name,category:r.category,description:r.description||'',
+      ingredients:r.ingredients||'',tools:r.tools||'',cookTime:r.cook_time??'',
+      steps:r.steps||'',servings:r.servings??2,
+      nutrition:{totals:{k:r.calories,p:r.protein,f:r.fat,c:r.carbohydrates}},
+      photo:r.photo_url||''
+    })),
+    week
+  };
+  const blob=new Blob([JSON.stringify(out,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='Jamie的晚饭-菜谱备份.json';a.click();URL.revokeObjectURL(a.href);
+  toast('备份文件已导出');
+}
+async function importData(e){
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const d=JSON.parse(await f.text());
+    if(!Array.isArray(d.recipes))throw new Error('文件里没有菜谱');
+    const existing=new Set(recipes.map(r=>r.name.trim()));
+    let imported=0,skipped=0;
+    for(const r of d.recipes){
+      const name=String(r.name||'').trim();
+      if(!name||existing.has(name)){skipped++;continue}
+      const totals=(r.nutrition&&r.nutrition.totals)||{};
+      let photo=r.photo||r.photo_url||null;
+      if(photo&&String(photo).startsWith('data:image/')){
+        try{photo=await imageToSmallJpeg(photo)}catch(err){/* 保留原图 */}
+      }
+      const row={
+        household_id:household.id,
+        name,
+        category:r.category||'家常菜',
+        description:r.description||null,
+        ingredients:r.ingredients||null,
+        tools:r.tools||null,
+        cook_time:intOrNull(r.cookTime??r.cook_time),
+        servings:intOrNull(r.servings)||2,
+        steps:r.steps||null,
+        photo_url:photo,
+        calories:numOrNull(totals.k??totals.calories??r.calories),
+        protein:numOrNull(totals.p??totals.protein??r.protein),
+        fat:numOrNull(totals.f??totals.fat??r.fat),
+        carbohydrates:numOrNull(totals.c??totals.carbohydrates??r.carbohydrates),
+        created_by:user.id
+      };
+      const {error}=await sb.from('recipes').insert(row);
+      if(error){console.error(error);skipped++}
+      else{imported++;existing.add(name)}
+    }
+    if(Array.isArray(d.week)&&d.week.length){week=d.week;localStorage.setItem(WEEK_KEY,JSON.stringify(week));renderWeek()}
+    await loadRecipes();renderRecipes();renderHome();renderChoices();
+    toast(`导入完成：成功 ${imported} 道，跳过 ${skipped} 道（同名或失败）`);
+  }catch(err){console.error(err);toast('导入失败：'+(err.message||'文件格式不正确'))}
+}
+
+/* ---------- 启动 ---------- */
+async function boot(){
+  const {data:{session}}=await sb.auth.getSession();
+  user=session?session.user:null;
+  if(!user){showScreen('auth');return}
+  try{await enterApp()}
+  catch(err){console.error(err);toast('加载失败：'+(err.message||err));showScreen('household')}
+}
+sb.auth.onAuthStateChange(async(event,session)=>{
+  if(event==='SIGNED_IN'&&session){
+    if(user&&user.id===session.user.id&&household)return;
+    user=session.user;
+    try{await enterApp()}catch(err){console.error(err)}
+  }
+  if(event==='SIGNED_OUT'){user=null;household=null;showScreen('auth')}
+});
+boot();
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body>
+</html>

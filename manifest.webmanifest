@@ -1,0 +1,9 @@
+{
+  "name": "Jamie的晚饭",
+  "short_name": "Jamie的晚饭",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f8f4ed",
+  "theme_color": "#f8f2e8",
+  "description": "两个人一起管理菜谱，一起决定今晚吃什么。"
+}
