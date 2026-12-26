@@ -932,10 +932,12 @@ async function saveRecipe(e){
 function renderRecipes(){
   const q=($('search')?.value||'').toLowerCase();
   const arr=recipes.filter(r=>(r.name+(r.ingredients||'')).toLowerCase().includes(q));
+  const isMember=memberRole==='member';
   $('recipeCount').textContent=`(${recipes.length} 道)`;
-  $('recipeList').innerHTML=arr.length?arr.map(r=>`<div class="recipe"><div class="photo">${r.photo_url?`<img src="${esc(r.photo_url)}" alt="">`:emojis[r.category]||'🍽️'}</div><div class="recipe-info"><b>${esc(r.name)}</b><span class="chip">${esc(r.category||'家常菜')}</span>${r.calories!=null?'<span class="chip">'+Math.round(r.calories)+' 千卡</span>':''}<span class="recipe-meta">${r.cook_time?r.cook_time+'分钟 · ':''}${esc((r.ingredients||'暂无食材').replace(/\n/g,'、').slice(0,28))}</span></div><div class="recipe-actions"><button class="tiny" onclick="editRecipe('${r.id}')">编辑</button><button class="tiny" onclick="viewRecipe('${r.id}')">详情</button><button class="tiny" onclick="deleteRecipe('${r.id}')">删除</button></div></div>`).join(''):'<div class="empty"><img class="empty-cat" src="cat-me.png?v=11" alt="浪浪"><br>浪浪抱着空碗等开饭 🐾<br>还没有菜谱，添加你们的第一道拿手菜吧 ✨</div>';
+  $('recipeList').innerHTML=arr.length?arr.map(r=>`<div class="recipe"><div class="photo">${r.photo_url?`<img src="${esc(r.photo_url)}" alt="">`:emojis[r.category]||'🍽️'}</div><div class="recipe-info"><b>${esc(r.name)}</b><span class="chip">${esc(r.category||'家常菜')}</span>${r.calories!=null?'<span class="chip">'+Math.round(r.calories)+' 千卡</span>':''}<span class="recipe-meta">${r.cook_time?r.cook_time+'分钟 · ':''}${esc((r.ingredients||'暂无食材').replace(/\n/g,'、').slice(0,28))}</span></div><div class="recipe-actions">${isMember?'':`<button class="tiny" onclick="editRecipe('${r.id}')">编辑</button>`}<button class="tiny" onclick="viewRecipe('${r.id}')">详情</button>${isMember?'':`<button class="tiny" onclick="deleteRecipe('${r.id}')">删除</button>`}</div></div>`).join(''):'<div class="empty"><img class="empty-cat" src="cat-me.png?v=11" alt="浪浪"><br>浪浪抱着空碗等开饭 🐾<br>还没有菜谱，添加你们的第一道拿手菜吧 ✨</div>';
 }
 function editRecipe(id){
+  if(memberRole==='member')return;
   const r=recipes.find(x=>x.id===id);if(!r)return;
   openAdd();$('modalTitle').textContent='编辑菜谱';$('editId').value=r.id;
   $('name').value=r.name||'';$('category').value=r.category||'家常菜';
@@ -967,10 +969,11 @@ function viewRecipe(id){
     ${nutrition}
     <h4>食材及用量</h4><p class="detail-text">${esc(r.ingredients||'未填写')}</p>
     <h4>制作步骤</h4><p class="detail-text">${esc(r.steps||'未填写')}</p>
-    <div class="form-actions"><button class="primary" onclick="closeDetail();selectedDinnerRecipeId='${r.id}';syncPickerLabels();showPage('home');saveChoice()">今晚就吃它</button><button class="secondary" onclick="closeDetail();editRecipe('${r.id}')">编辑</button></div>`;
+    <div class="form-actions"><button class="primary" onclick="closeDetail();selectedDinnerRecipeId='${r.id}';syncPickerLabels();showPage('home');saveChoice()">今晚就吃它</button>${memberRole==='member'?'':`<button class="secondary" onclick="closeDetail();editRecipe('${r.id}')">编辑</button>`}</div>`;
   $('detailModal').classList.add('show');
 }
 async function deleteRecipe(id){
+  if(memberRole==='member')return;
   const r=recipes.find(x=>x.id===id);if(!r)return;
   if(!confirm(`确定删除“${r.name}”吗？删除后你和Jamie都看不到了，建议先导出备份。`))return;
   const {error}=await sb.from('recipes').delete().eq('id',id);
