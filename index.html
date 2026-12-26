@@ -186,6 +186,33 @@ body{position:fixed;inset:0;width:100%;overflow:hidden}
 .screen{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
 .sheet{max-height:90dvh;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
 .picker-list{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+
+/* ===== 防横向溢出：卡片不超出屏幕 ===== */
+html,body{max-width:100%;overflow-x:hidden}
+.app{width:100%;max-width:760px;box-sizing:border-box}
+.app>main{min-width:0;max-width:100%;overflow-x:hidden}
+.page,.card,.hero,.recipe,.meal,.day,.choice-item,.history-item,.picker-item{width:100%;max-width:100%;box-sizing:border-box;min-width:0}
+.recipe-list,.meals,.quick,.week,.grid2,.nutrition-grid,.tabs,.picker-list,.choice-list{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
+.recipe-list,.choice-list,.picker-list{grid-template-columns:minmax(0,1fr)}
+.meals,.nutrition-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.nutrition-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.quick,.week,.grid2,.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+.recipe{gap:10px;overflow:hidden}
+.recipe .photo{flex:0 0 72px;width:72px;height:72px}
+.recipe-info{flex:1 1 auto;min-width:0;overflow:hidden}
+.recipe-info b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.recipe-actions{flex:0 0 auto;flex-shrink:0;flex-direction:column;gap:6px;margin-left:2px}
+.recipe-actions .tiny{flex-shrink:0;white-space:nowrap;padding:6px 12px;line-height:1.25}
+.section-head{min-width:0}.section-head h3{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.section-head button{flex-shrink:0;white-space:nowrap}
+.choice-row{min-width:0}.choice-row .picker-field{flex:1 1 auto;min-width:0}.choice-row .primary{flex-shrink:0;white-space:nowrap}
+.choice-item>*,.history-item>*{min-width:0}.choice-item small,.history-item small{overflow:hidden;text-overflow:ellipsis}
+.history-item .tiny{flex-shrink:0;white-space:nowrap}
+.invite{min-width:0}.invite code{min-width:0}.invite button{flex-shrink:0;white-space:nowrap}
+.form-actions>*{flex:1 1 0;min-width:0}
+.quick button,.meal,.day{min-width:0;overflow:hidden}
+.field input,.field textarea,.field select,.picker-field{max-width:100%;box-sizing:border-box}
+img{max-width:100%}
+@media(max-width:380px){.app{padding-left:14px;padding-right:14px}.recipe .photo{flex-basis:64px;width:64px;height:64px}.recipe{gap:9px;padding:10px}.recipe-actions .tiny{padding:6px 10px}}
 </style>
 </head>
 <body>
@@ -840,8 +867,6 @@ async function saveHistory(e){
   finally{btn.disabled=false;btn.textContent='保存记录'}
 }
 async function deleteHistory(id){
-  const h=history.find(x=>x.id===id);
-  if(!confirm('确定删除这条记录吗？'+(h?'（'+h.dish_name+'）':'')))return;
   const {error}=await sb.from('meal_history').delete().eq('id',id);
   if(error){toast('删除失败：'+error.message);return}
   await loadHistory();
