@@ -257,13 +257,13 @@ img{max-width:100%}
 </section>
 
 <div class="app" id="mainApp" style="display:none">
-<header><div class="brand"><small>JAMIE'S DINNER</small><h1>Jamie的晚餐 <span style="font-size:15px">🍊</span></h1></div><div class="avatar"><img src="chef.png?v=11" alt="小厨师" style="width:100%;height:100%;object-fit:cover;border-radius:16px"></div></header>
+<header><div class="brand"><small>JAMIE'S DINNER</small><h1>Jamie的晚餐 <span style="font-size:15px">🍊</span></h1></div><div class="avatar"><img src="chef.png?v=13" alt="小厨师" style="width:100%;height:100%;object-fit:cover;border-radius:16px"></div></header>
 <main>
 <section id="home" class="page active">
 <div class="hero"><div><span class="eyebrow" id="todayLabel">今天 · 好好吃饭</span><span class="festival-pill" id="festivalHint" style="display:none"></span></div><h2>今晚吃什么，<br>两个人一起决定。</h2><p>菜谱在云端同步，Jamie选了什么，你马上就能看到。</p><button class="primary" onclick="recommend()">🐾 让浪浪帮我决定吃什么</button></div>
 
 <div class="section-head"><h3>🍽️ 今晚吃什么</h3><button onclick="loadChoices()">刷新 ↻</button></div>
-<div class="card dinner-card"><img class="cat-peek" id="dinnerCat" src="cat.png?v=11" alt="浪浪">
+<div class="card dinner-card"><img class="cat-peek" id="dinnerCat" src="cat.png?v=13" alt="浪浪">
   <div class="choice-row">
     <button type="button" class="picker-field" id="dinnerPickerBtn" onclick="openRecipePicker('dinner')" aria-haspopup="dialog"><span class="picker-label" id="dinnerPickerLabel">先添加菜谱</span><span class="picker-chevron">⌄</span></button>
     <button class="primary" id="saveChoiceBtn" onclick="saveChoice()">就它了</button>
@@ -326,7 +326,7 @@ img{max-width:100%}
 <button data-page="recipes" onclick="showPage('recipes')"><span>🐟</span>菜谱</button>
 <button data-page="week" onclick="showPage('week')"><span>🍲</span>菜单</button>
 <button data-page="history" onclick="showPage('history')"><span>🐾</span>记录</button>
-<button data-page="profile" onclick="showPage('profile')"><span><img class="nav-cat" src="cat.png?v=11" alt="浪浪"></span>我的</button>
+<button data-page="profile" onclick="showPage('profile')"><span><img class="nav-cat" src="cat-wave.png?v=13" alt="浪浪"></span>我的</button>
 </nav>
 
 <div class="toast" id="toast"></div>
@@ -421,7 +421,7 @@ function renderRecipePicker(){
     </button>`;
   }
   if(!recipes.length){
-    html+='<div class="empty"><img class="empty-cat" src="cat.png?v=11" alt="浪浪"><br>浪浪抱着空碗等开饭 🐾<br>还没有菜谱，先添加一道拿手菜吧 ✨</div>';
+    html+='<div class="empty"><img class="empty-cat" src="cat.png?v=13" alt="浪浪"><br>浪浪抱着空碗等开饭 🐾<br>还没有菜谱，先添加一道拿手菜吧 ✨</div>';
     if(recipePickerTarget==='dinner')html+='<button type="button" class="primary wide" onclick="closeRecipePicker();openAdd()">＋ 添加菜谱</button>';
     list.innerHTML=html;return;
   }
@@ -760,7 +760,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&household
 /* ---------- 今晚吃什么 ---------- */
 function renderChoices(){
   const dinnerCat=$('dinnerCat');
-  if(dinnerCat){const target=choices.length?'cat-full.png?v=11':'cat.png?v=11';if(!dinnerCat.src.endsWith('/'+target))dinnerCat.src=target;dinnerCat.alt=choices.length?'浪浪的碗满啦':'浪浪抱着空碗'}
+  if(dinnerCat){const target=choices.length?'cat-full.png?v=13':'cat.png?v=13';if(!dinnerCat.src.endsWith('/'+target))dinnerCat.src=target;dinnerCat.alt=choices.length?'浪浪的碗满啦':'浪浪抱着空碗'}
   syncPickerLabels();
   if($('recipePickerModal')&&$('recipePickerModal').classList.contains('show'))renderRecipePicker();
   const list=$('choiceList');if(!list)return;
@@ -829,7 +829,7 @@ function renderHistory(){
     if(lines.length){hintCard.style.display='';hint.innerHTML=lines.map(esc).join('<br>')+'<br>选菜时尽量避开这些，就不会连着吃重复啦。'}
     else hintCard.style.display='none';
   }
-  if(!history.length){list.innerHTML='<div class="empty"><img class="empty-cat" src="cat.png?v=11" alt="浪浪"><br>浪浪抱着空碗等开饭 🐾<br>还没有记录。选一次「今晚吃什么」会自动记下来，也可以点右上角补记以前吃过的 ✨</div>';return}
+  if(!history.length){list.innerHTML='<div class="empty"><img class="empty-cat" src="cat.png?v=13" alt="浪浪"><br>浪浪抱着空碗等开饭 🐾<br>还没有记录。选一次「今晚吃什么」会自动记下来，也可以点右上角补记以前吃过的 ✨</div>';return}
   const groups={};
   history.forEach(h=>{const ds=String(h.eat_date).slice(0,10);(groups[ds]=groups[ds]||[]).push(h)});
   list.innerHTML='<div class="history-timeline">'+Object.keys(groups).sort().reverse().map(ds=>
@@ -934,7 +934,7 @@ function renderRecipes(){
   const arr=recipes.filter(r=>(r.name+(r.ingredients||'')).toLowerCase().includes(q));
   const isMember=memberRole==='member';
   $('recipeCount').textContent=`(${recipes.length} 道)`;
-  $('recipeList').innerHTML=arr.length?arr.map(r=>`<div class="recipe"><div class="photo">${r.photo_url?`<img src="${esc(r.photo_url)}" alt="">`:emojis[r.category]||'🍽️'}</div><div class="recipe-info"><b>${esc(r.name)}</b><span class="chip">${esc(r.category||'家常菜')}</span>${r.calories!=null?'<span class="chip">'+Math.round(r.calories)+' 千卡</span>':''}<span class="recipe-meta">${r.cook_time?r.cook_time+'分钟 · ':''}${esc((r.ingredients||'暂无食材').replace(/\n/g,'、').slice(0,28))}</span></div><div class="recipe-actions">${isMember?'':`<button class="tiny" onclick="editRecipe('${r.id}')">编辑</button>`}<button class="tiny" onclick="viewRecipe('${r.id}')">详情</button>${isMember?'':`<button class="tiny" onclick="deleteRecipe('${r.id}')">删除</button>`}</div></div>`).join(''):'<div class="empty"><img class="empty-cat" src="cat-me.png?v=11" alt="浪浪"><br>浪浪抱着空碗等开饭 🐾<br>还没有菜谱，添加你们的第一道拿手菜吧 ✨</div>';
+  $('recipeList').innerHTML=arr.length?arr.map(r=>`<div class="recipe"><div class="photo">${r.photo_url?`<img src="${esc(r.photo_url)}" alt="">`:emojis[r.category]||'🍽️'}</div><div class="recipe-info"><b>${esc(r.name)}</b><span class="chip">${esc(r.category||'家常菜')}</span>${r.calories!=null?'<span class="chip">'+Math.round(r.calories)+' 千卡</span>':''}<span class="recipe-meta">${r.cook_time?r.cook_time+'分钟 · ':''}${esc((r.ingredients||'暂无食材').replace(/\n/g,'、').slice(0,28))}</span></div><div class="recipe-actions">${isMember?'':`<button class="tiny" onclick="editRecipe('${r.id}')">编辑</button>`}<button class="tiny" onclick="viewRecipe('${r.id}')">详情</button>${isMember?'':`<button class="tiny" onclick="deleteRecipe('${r.id}')">删除</button>`}</div></div>`).join(''):'<div class="empty"><img class="empty-cat" src="cat-wave.png?v=13" alt="浪浪"><br>浪浪抱着空碗等开饭 🐾<br>还没有菜谱，添加你们的第一道拿手菜吧 ✨</div>';
 }
 function editRecipe(id){
   if(memberRole==='member')return;
