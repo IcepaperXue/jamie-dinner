@@ -64,6 +64,10 @@ nav button{background:none;color:#9a9084;font-size:11px;display:grid;gap:4px;jus
 .choice-row{display:flex;gap:9px}.choice-row select{flex:1;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fffdf9;color:var(--ink)}
 .choice-list{display:grid;gap:8px;margin-top:12px}.choice-item{display:flex;justify-content:space-between;gap:10px;background:#fbf6ee;border:1px solid var(--line);border-radius:13px;padding:11px 13px;font-size:13px}
 .choice-item small{color:var(--muted)}
+.cost-chip{display:inline-block;background:#fff1d6;color:#b96a00;border:1px solid #ffd9a0;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700;margin-left:6px}
+.cost-row{margin-top:10px}.cost-row input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#fffdf9;color:var(--ink);box-sizing:border-box}
+.month-cost{background:linear-gradient(135deg,#fff3d9,#ffe4ec);border:1px solid #ffd9a0;border-radius:16px;padding:13px 15px;margin:10px 0;font-size:14px}
+.month-cost b{font-size:20px;color:#c25e00}
 .history-day{margin:18px 2px 9px;font-size:14px;font-weight:700}
 .history-item{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:11px 13px;font-size:14px;margin-bottom:8px}
 .history-item small{display:block;color:var(--muted);margin-top:3px;font-size:12px}
@@ -257,17 +261,18 @@ img{max-width:100%}
 </section>
 
 <div class="app" id="mainApp" style="display:none">
-<header><div class="brand"><small>JAMIE'S DINNER</small><h1>Jamie的晚餐 <span style="font-size:15px">🍊</span></h1></div><div class="avatar"><img src="chef.png?v=13" alt="小厨师" style="width:100%;height:100%;object-fit:cover;border-radius:16px"></div></header>
+<header><div class="brand"><small>JAMIE'S DINNER</small><h1>Jamie的晚餐 <span style="font-size:15px">🍊</span></h1></div><div class="avatar"><img src="chef.png?v=14" alt="小厨师" style="width:100%;height:100%;object-fit:cover;border-radius:16px"></div></header>
 <main>
 <section id="home" class="page active">
 <div class="hero"><div><span class="eyebrow" id="todayLabel">今天 · 好好吃饭</span><span class="festival-pill" id="festivalHint" style="display:none"></span></div><h2>今晚吃什么，<br>两个人一起决定。</h2><p>菜谱在云端同步，Jamie选了什么，你马上就能看到。</p><button class="primary" onclick="recommend()">🐾 让浪浪帮我决定吃什么</button></div>
 
 <div class="section-head"><h3>🍽️ 今晚吃什么</h3><button onclick="loadChoices()">刷新 ↻</button></div>
-<div class="card dinner-card"><img class="cat-peek" id="dinnerCat" src="cat.png?v=13" alt="浪浪">
+<div class="card dinner-card"><img class="cat-peek" id="dinnerCat" src="cat.png?v=14" alt="浪浪">
   <div class="choice-row">
     <button type="button" class="picker-field" id="dinnerPickerBtn" onclick="openRecipePicker('dinner')" aria-haspopup="dialog"><span class="picker-label" id="dinnerPickerLabel">先添加菜谱</span><span class="picker-chevron">⌄</span></button>
     <button class="primary" id="saveChoiceBtn" onclick="saveChoice()">就它了</button>
   </div>
+  <div class="cost-row" id="choiceCostRow" style="display:none"><input id="choiceCost" type="number" min="0" step="0.01" inputmode="decimal" placeholder="🧾 这餐买菜花了多少元（可选填，只有你能看到）"></div>
   <div class="choice-list" id="choiceList"><div class="empty">今晚还没人选菜，来当第一个吧 ✨</div></div>
 </div>
 
@@ -286,6 +291,7 @@ img{max-width:100%}
 
 <section id="history" class="page">
 <div class="section-head"><h3>饮食记录</h3><button onclick="openHistoryAdd()">＋ 补记一餐</button></div>
+<div class="month-cost" id="monthCostCard" style="display:none"></div>
 <div class="card" id="recentHintCard" style="display:none"><p style="margin:0 0 4px">🕐 <b>最近三天吃过</b></p><div class="recent-hint" id="recentHint"></div></div>
 <div id="historyList"></div>
 </section>
@@ -326,7 +332,7 @@ img{max-width:100%}
 <button data-page="recipes" onclick="showPage('recipes')"><span>🐟</span>菜谱</button>
 <button data-page="week" onclick="showPage('week')"><span>🍲</span>菜单</button>
 <button data-page="history" onclick="showPage('history')"><span>🐾</span>记录</button>
-<button data-page="profile" onclick="showPage('profile')"><span><img class="nav-cat" src="cat-wave.png?v=13" alt="浪浪"></span>我的</button>
+<button data-page="profile" onclick="showPage('profile')"><span><img class="nav-cat" src="cat-wave.png?v=14" alt="浪浪"></span>我的</button>
 </nav>
 
 <div class="toast" id="toast"></div>
@@ -363,6 +369,7 @@ img{max-width:100%}
 <div class="field"><label>从菜谱里选（可选）</label><button type="button" class="picker-field" id="historyPickerBtn" onclick="openRecipePicker('history')" aria-haspopup="dialog"><span class="picker-label" id="historyPickerLabel">手动填写菜名</span><span class="picker-chevron">⌄</span></button></div>
 <div class="field"><label>菜名 *</label><input id="historyDish" required placeholder="例如：红烧排骨"></div>
 <div class="field"><label>备注（可选）</label><input id="historyNote" placeholder="例如：Jamie说好吃"></div>
+<div class="field" id="historyCostField" style="display:none"><label>买菜费用（元，可选填，只有你能看到）</label><input id="historyCost" type="number" min="0" step="0.01" inputmode="decimal" placeholder="例如：36.50"></div>
 <div class="form-actions"><button class="primary" type="submit">保存记录</button><button class="secondary" type="button" onclick="closeHistoryAdd()">取消</button></div>
 </form></div></div>
 
@@ -421,7 +428,7 @@ function renderRecipePicker(){
     </button>`;
   }
   if(!recipes.length){
-    html+='<div class="empty"><img class="empty-cat" src="cat.png?v=13" alt="浪浪"><br>浪浪抱着空碗等开饭 🐾<br>还没有菜谱，先添加一道拿手菜吧 ✨</div>';
+    html+='<div class="empty"><img class="empty-cat" src="cat.png?v=14" alt="浪浪"><br>浪浪抱着空碗等开饭 🐾<br>还没有菜谱，先添加一道拿手菜吧 ✨</div>';
     if(recipePickerTarget==='dinner')html+='<button type="button" class="primary wide" onclick="closeRecipePicker();openAdd()">＋ 添加菜谱</button>';
     list.innerHTML=html;return;
   }
@@ -701,6 +708,7 @@ async function enterApp(){
   const isMember=memberRole==='member';
   $('inviteBlock').style.display=isMember?'none':'';
   $('dataCard').style.display=isMember?'none':'';
+  applyCostVisibility();
   $('profileNickname').innerHTML=isMember?'💗 <b>Jamie 💗</b>':'👨‍🍳 <b>Jamie\'s Chef 👨‍🍳</b>';
   updateNotifyStatus();
   await Promise.all([loadRecipes(),loadChoices(),loadHistory()]);
@@ -760,7 +768,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&household
 /* ---------- 今晚吃什么 ---------- */
 function renderChoices(){
   const dinnerCat=$('dinnerCat');
-  if(dinnerCat){const target=choices.length?'cat-full.png?v=13':'cat.png?v=13';if(!dinnerCat.src.endsWith('/'+target))dinnerCat.src=target;dinnerCat.alt=choices.length?'浪浪的碗满啦':'浪浪抱着空碗'}
+  if(dinnerCat){const target=choices.length?'cat-full.png?v=14':'cat.png?v=14';if(!dinnerCat.src.endsWith('/'+target))dinnerCat.src=target;dinnerCat.alt=choices.length?'浪浪的碗满啦':'浪浪抱着空碗'}
   syncPickerLabels();
   if($('recipePickerModal')&&$('recipePickerModal').classList.contains('show'))renderRecipePicker();
   const list=$('choiceList');if(!list)return;
@@ -786,7 +794,8 @@ async function saveChoice(){
     if(error)throw error;
     await loadChoices();
     const r=recipes.find(x=>x.id===recipeId);
-    if(r)autoRecordHistory(r);
+    if(r)autoRecordHistory(r,isOwner()&&$('choiceCost')?$('choiceCost').value:'');
+    if($('choiceCost'))$('choiceCost').value='';
     toast('今晚就吃'+(r?r.name:'它')+'啦！');
   }catch(err){console.error(err);toast('保存失败：'+(err.message||err))}
   finally{btn.disabled=false;btn.textContent='就它了'}
@@ -797,6 +806,14 @@ async function deleteChoice(id){
   await loadChoices();
   toast('已删除');
 }
+
+/* ---------- 费用（仅浪浪可见，存 note 结构化标记，Jamie界面不显示） ---------- */
+function isOwner(){return memberRole!=='member'}
+function parseCost(note){const m=String(note||'').match(/\[cost:([0-9]+(?:\.[0-9]{1,2})?)\]/);return m?parseFloat(m[1]):null}
+function stripCost(note){return String(note||'').replace(/\[cost:[0-9]+(?:\.[0-9]{1,2})?\]\s*/g,'').trim()}
+function noteWithCost(note,cost){const clean=stripCost(note);const c=parseFloat(cost);if(!isOwner()||!(c>0))return clean||null;return '[cost:'+c.toFixed(2)+']'+(clean?' '+clean:'')}
+function fmtMoney(n){return '¥'+Number(n).toFixed(2)}
+function applyCostVisibility(){const show=isOwner();const r=$('choiceCostRow');if(r)r.style.display=show?'':'none';const f=$('historyCostField');if(f)f.style.display=show?'':'none';if(!show){const mc=$('monthCostCard');if(mc)mc.style.display='none'}}
 
 /* ---------- 饮食记录 ---------- */
 async function loadHistory(){
@@ -829,18 +846,28 @@ function renderHistory(){
     if(lines.length){hintCard.style.display='';hint.innerHTML=lines.map(esc).join('<br>')+'<br>选菜时尽量避开这些，就不会连着吃重复啦。'}
     else hintCard.style.display='none';
   }
-  if(!history.length){list.innerHTML='<div class="empty"><img class="empty-cat" src="cat.png?v=13" alt="浪浪"><br>浪浪抱着空碗等开饭 🐾<br>还没有记录。选一次「今晚吃什么」会自动记下来，也可以点右上角补记以前吃过的 ✨</div>';return}
+  const mc=$('monthCostCard');
+  if(mc){
+    if(isOwner()){
+      const now=new Date(),ym=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+      let total=0,count=0;
+      history.forEach(h=>{if(String(h.eat_date).slice(0,7)===ym){const c=parseCost(h.note);if(c!=null){total+=c;count++}}});
+      mc.style.display='';mc.innerHTML='🧾 <b>'+(now.getMonth()+1)+'月伙食费</b>　<b>'+fmtMoney(total)+'</b> <small style="color:var(--muted)">（记了费用的 '+count+' 餐 · 只有你能看到）</small>';
+    }else mc.style.display='none';
+  }
+  if(!history.length){list.innerHTML='<div class="empty"><img class="empty-cat" src="cat.png?v=14" alt="浪浪"><br>浪浪抱着空碗等开饭 🐾<br>还没有记录。选一次「今晚吃什么」会自动记下来，也可以点右上角补记以前吃过的 ✨</div>';return}
   const groups={};
   history.forEach(h=>{const ds=String(h.eat_date).slice(0,10);(groups[ds]=groups[ds]||[]).push(h)});
   list.innerHTML='<div class="history-timeline">'+Object.keys(groups).sort().reverse().map(ds=>
     '<div class="history-day">'+esc(fmtDate(ds))+'</div>'+
-    groups[ds].map(h=>`<div class="history-item"><div><b>🍽️ ${esc(h.dish_name)}</b>${h.note?'<small>'+esc(h.note)+'</small>':''}</div><button class="tiny" onclick="deleteHistory('${h.id}')">删除</button></div>`).join('')
+    groups[ds].map(h=>{const c=isOwner()?parseCost(h.note):null;const note=stripCost(h.note);return `<div class="history-item"><div><b>🍽️ ${esc(h.dish_name)}</b>${c!=null?'<span class="cost-chip">🧾 '+fmtMoney(c)+'</span>':''}${note?'<small>'+esc(note)+'</small>':''}</div><button class="tiny" onclick="deleteHistory('${h.id}')">删除</button></div>`}).join('')
   ).join('')+'</div>';
 }
 function openHistoryAdd(){
   $('historyForm').reset();
   $('historyDate').value=todayStr();
   selectedHistoryRecipeId='';
+  applyCostVisibility();
   syncPickerLabels();
   $('historyModal').classList.add('show');
 }
@@ -856,7 +883,7 @@ async function saveHistory(e){
       eat_date:$('historyDate').value||todayStr(),
       dish_name:dish,
       recipe_id:selectedHistoryRecipeId||null,
-      note:$('historyNote').value.trim()||null,
+      note:noteWithCost($('historyNote').value.trim(),$('historyCost')?$('historyCost').value:''),
       created_by:user.id
     });
     if(error)throw error;
@@ -872,15 +899,21 @@ async function deleteHistory(id){
   await loadHistory();
   toast('记录已删除');
 }
-async function autoRecordHistory(recipe){
+async function autoRecordHistory(recipe,cost){
   try{
     const today=todayStr();
-    const {data:existing}=await sb.from('meal_history').select('id')
+    const {data:existing}=await sb.from('meal_history').select('id,note')
       .eq('household_id',household.id).eq('eat_date',today).eq('dish_name',recipe.name).limit(1);
-    if(existing&&existing.length)return;
+    if(existing&&existing.length){
+      if(isOwner()&&parseFloat(cost)>0){
+        await sb.from('meal_history').update({note:noteWithCost(existing[0].note,cost)}).eq('id',existing[0].id);
+        loadHistory();
+      }
+      return;
+    }
     await sb.from('meal_history').insert({
       household_id:household.id,eat_date:today,dish_name:recipe.name,
-      recipe_id:recipe.id,created_by:user.id
+      recipe_id:recipe.id,note:noteWithCost('',cost),created_by:user.id
     });
     loadHistory();
   }catch(e){console.warn('自动记录失败（不影响选菜）',e)}
@@ -934,7 +967,7 @@ function renderRecipes(){
   const arr=recipes.filter(r=>(r.name+(r.ingredients||'')).toLowerCase().includes(q));
   const isMember=memberRole==='member';
   $('recipeCount').textContent=`(${recipes.length} 道)`;
-  $('recipeList').innerHTML=arr.length?arr.map(r=>`<div class="recipe"><div class="photo">${r.photo_url?`<img src="${esc(r.photo_url)}" alt="">`:emojis[r.category]||'🍽️'}</div><div class="recipe-info"><b>${esc(r.name)}</b><span class="chip">${esc(r.category||'家常菜')}</span>${r.calories!=null?'<span class="chip">'+Math.round(r.calories)+' 千卡</span>':''}<span class="recipe-meta">${r.cook_time?r.cook_time+'分钟 · ':''}${esc((r.ingredients||'暂无食材').replace(/\n/g,'、').slice(0,28))}</span></div><div class="recipe-actions">${isMember?'':`<button class="tiny" onclick="editRecipe('${r.id}')">编辑</button>`}<button class="tiny" onclick="viewRecipe('${r.id}')">详情</button>${isMember?'':`<button class="tiny" onclick="deleteRecipe('${r.id}')">删除</button>`}</div></div>`).join(''):'<div class="empty"><img class="empty-cat" src="cat-wave.png?v=13" alt="浪浪"><br>浪浪抱着空碗等开饭 🐾<br>还没有菜谱，添加你们的第一道拿手菜吧 ✨</div>';
+  $('recipeList').innerHTML=arr.length?arr.map(r=>`<div class="recipe"><div class="photo">${r.photo_url?`<img src="${esc(r.photo_url)}" alt="">`:emojis[r.category]||'🍽️'}</div><div class="recipe-info"><b>${esc(r.name)}</b><span class="chip">${esc(r.category||'家常菜')}</span>${r.calories!=null?'<span class="chip">'+Math.round(r.calories)+' 千卡</span>':''}<span class="recipe-meta">${r.cook_time?r.cook_time+'分钟 · ':''}${esc((r.ingredients||'暂无食材').replace(/\n/g,'、').slice(0,28))}</span></div><div class="recipe-actions">${isMember?'':`<button class="tiny" onclick="editRecipe('${r.id}')">编辑</button>`}<button class="tiny" onclick="viewRecipe('${r.id}')">详情</button>${isMember?'':`<button class="tiny" onclick="deleteRecipe('${r.id}')">删除</button>`}</div></div>`).join(''):'<div class="empty"><img class="empty-cat" src="cat-wave.png?v=14" alt="浪浪"><br>浪浪抱着空碗等开饭 🐾<br>还没有菜谱，添加你们的第一道拿手菜吧 ✨</div>';
 }
 function editRecipe(id){
   if(memberRole==='member')return;
