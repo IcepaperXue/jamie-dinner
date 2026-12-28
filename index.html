@@ -218,7 +218,7 @@ html,body{max-width:100%;overflow-x:hidden}
 img{max-width:100%}
 @media(max-width:380px){.app{padding-left:14px;padding-right:14px}.recipe .photo{flex-basis:64px;width:64px;height:64px}.recipe{gap:9px;padding:10px}.recipe-actions .tiny{padding:6px 10px}}
 
-/* ===== v16 菜单日历（菜单+记录合并） ===== */
+/* ===== v17 菜单日历（菜单+记录合并） ===== */
 .cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 10px}
 .cal-head b{font-size:18px}
 .cal-nav{display:flex;gap:6px}.cal-nav button{border:1px solid var(--line);background:#fffdf9;border-radius:999px;padding:6px 12px;font-weight:900;color:#b05e2f}
@@ -278,13 +278,13 @@ img{max-width:100%}
 </section>
 
 <div class="app" id="mainApp" style="display:none">
-<header><div class="brand"><small>JAMIE'S DINNER</small><h1>Jamie的晚餐 <span style="font-size:15px">🍊</span></h1></div><div class="avatar"><img src="chef.png?v=16" alt="小厨师" style="width:100%;height:100%;object-fit:cover;border-radius:16px"></div></header>
+<header><div class="brand"><small>JAMIE'S DINNER</small><h1>Jamie的晚餐 <span style="font-size:15px">🍊</span></h1></div><div class="avatar"><img src="chef.png?v=17" alt="小厨师" style="width:100%;height:100%;object-fit:cover;border-radius:16px"></div></header>
 <main>
 <section id="home" class="page active">
 <div class="hero"><div><span class="eyebrow" id="todayLabel">今天 · 好好吃饭</span><span class="festival-pill" id="festivalHint" style="display:none"></span></div><h2>今晚吃什么，<br>两个人一起决定。</h2><p>菜谱在云端同步，Jamie选了什么，你马上就能看到。</p><button class="primary" onclick="recommend()">🐾 让浪浪帮我决定吃什么</button></div>
 
 <div class="section-head"><h3>🍽️ 今晚吃什么</h3><button onclick="loadChoices()">刷新 ↻</button></div>
-<div class="card dinner-card"><img class="cat-peek" id="dinnerCat" src="cat.png?v=16" alt="浪浪">
+<div class="card dinner-card"><img class="cat-peek" id="dinnerCat" src="cat.png?v=17" alt="浪浪">
   <div class="choice-row">
     <button type="button" class="picker-field" id="dinnerPickerBtn" onclick="openRecipePicker('dinner')" aria-haspopup="dialog"><span class="picker-label" id="dinnerPickerLabel">先添加菜谱</span><span class="picker-chevron">⌄</span></button>
     <button class="primary" id="saveChoiceBtn" onclick="saveChoice()">就它了</button>
@@ -352,7 +352,7 @@ img{max-width:100%}
 <button class="active" data-page="home" onclick="showPage('home')"><span>🏠</span>首页</button>
 <button data-page="recipes" onclick="showPage('recipes')"><span>🐟</span>菜谱</button>
 <button data-page="week" onclick="showPage('week')"><span>🍲</span>菜单</button>
-<button data-page="profile" onclick="showPage('profile')"><span><img class="nav-cat" src="cat-wave.png?v=16" alt="浪浪"></span>我的</button>
+<button data-page="profile" onclick="showPage('profile')"><span><img class="nav-cat" src="cat-wave.png?v=17" alt="浪浪"></span>我的</button>
 </nav>
 
 <div class="toast" id="toast"></div>
@@ -383,13 +383,14 @@ img{max-width:100%}
 <div class="form-actions"><button class="primary" type="submit">保存菜谱</button><button class="secondary" type="button" onclick="closeModal()">取消</button></div>
 </form></div></div>
 
-<div class="modal" id="historyModal"><div class="sheet"><div class="sheet-head"><h3>补记一餐</h3><button class="close" onclick="closeHistoryAdd()">×</button></div>
+<div class="modal" id="historyModal"><div class="sheet"><div class="sheet-head"><h3 id="historyModalTitle">补记一餐</h3><button class="close" onclick="closeHistoryAdd()">×</button></div>
 <form id="historyForm" onsubmit="saveHistory(event)">
-<div class="field"><label>日期</label><input id="historyDate" type="date" required></div>
-<div class="field"><label>从菜谱里选（可选，可多选，选一道加一道）</label><button type="button" class="picker-field" id="historyPickerBtn" onclick="openRecipePicker('history')" aria-haspopup="dialog"><span class="picker-label" id="historyPickerLabel">手动填写菜名</span><span class="picker-chevron">⌄</span></button></div>
+<div class="field"><label>日期</label><input id="historyDate" type="date" required onchange="rebuildHistoryTargets()"></div>
+<div class="field" id="historyTargetField" style="display:none"><label>添加到</label><select id="historyTarget" onchange="syncHistoryTarget()"></select><small class="muted" id="historyTargetHint"></small></div>
+<div class="field"><label>从菜谱里选（可多选，点选打勾，选完点「选好了」）</label><button type="button" class="picker-field" id="historyPickerBtn" onclick="openRecipePicker('history')" aria-haspopup="dialog"><span class="picker-label" id="historyPickerLabel">手动填写菜名</span><span class="picker-chevron">⌄</span></button></div>
 <div class="field"><label>菜名 *（多道菜用顿号隔开）</label><input id="historyDish" required placeholder="例如：小卷饼、酸辣土豆丝、青椒肉丝"></div>
 <div class="field"><label>备注（可选）</label><input id="historyNote" placeholder="例如：Jamie说好吃"></div>
-<div class="field" id="historyCostField" style="display:none"><label>买菜费用（元，可选填，只有你能看到）</label><input id="historyCost" type="number" min="0" step="0.01" inputmode="decimal" placeholder="例如：36.50"></div>
+<div class="field" id="historyCostField" style="display:none"><label id="historyCostLabel">买菜费用（元，可选填，只有你能看到）</label><input id="historyCost" type="number" min="0" step="0.01" inputmode="decimal" placeholder="例如：36.50"></div>
 <div class="form-actions"><button class="primary" type="submit">保存记录</button><button class="secondary" type="button" onclick="closeHistoryAdd()">取消</button></div>
 </form></div></div>
 
@@ -397,8 +398,9 @@ img{max-width:100%}
 <div id="detailBody"></div>
 </div></div>
 
-<div class="modal" id="recipePickerModal" onclick="if(event.target===this)closeRecipePicker()"><div class="sheet"><div class="sheet-head"><h3>选一道菜</h3><button class="close" onclick="closeRecipePicker()">×</button></div>
+<div class="modal" id="recipePickerModal" onclick="if(event.target===this)closeRecipePicker()"><div class="sheet"><div class="sheet-head"><h3 id="pickerTitle">选一道菜</h3><button class="close" onclick="closeRecipePicker()">×</button></div>
 <div class="picker-list" id="recipePickerList"></div>
+<div id="pickerFooter" style="display:none;margin-top:12px"><button type="button" class="primary wide" id="pickerDoneBtn" onclick="closeRecipePicker()">选好了</button></div>
 </div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -410,7 +412,7 @@ const WEEK_KEY='jamie-dinner-week-v1';
 let user=null, household=null, memberRole=null, recipes=[], choices=[], history=[], authMode='signin';
 let week=[]; try{week=JSON.parse(localStorage.getItem(WEEK_KEY)||'[]')}catch(e){week=[]}
 let realtimeChannel=null;
-let selectedDinnerRecipeId='', selectedHistoryRecipeId='', recipePickerTarget='dinner';
+let selectedDinnerRecipeId='', selectedHistoryRecipeIds=new Set(), recipePickerTarget='dinner';
 let selectedDate=todayStr(), calYear=new Date().getFullYear(), calMonth=new Date().getMonth();
 const $=id=>document.getElementById(id);
 const emojis={'荤菜':'🥩','素菜':'🥬','汤羹':'🍲','主食':'🍚','早餐':'🥚','甜品':'🍮','家常菜':'🍳'};
@@ -423,15 +425,22 @@ function intOrNull(v){const n=parseInt(v,10);return Number.isFinite(n)?n:null}
 /* ---------- 自定义选菜面板 ---------- */
 function syncPickerLabels(){
   if(!recipes.some(r=>r.id===selectedDinnerRecipeId))selectedDinnerRecipeId=recipes.length?recipes[0].id:'';
-  if(selectedHistoryRecipeId&&!recipes.some(r=>r.id===selectedHistoryRecipeId))selectedHistoryRecipeId='';
+  selectedHistoryRecipeIds=new Set([...selectedHistoryRecipeIds].filter(id=>recipes.some(r=>r.id===id)));
   const dinner=recipes.find(r=>r.id===selectedDinnerRecipeId);
-  const historyRecipe=recipes.find(r=>r.id===selectedHistoryRecipeId);
+  const picked=recipes.filter(r=>selectedHistoryRecipeIds.has(r.id));
   const dinnerLabel=$('dinnerPickerLabel'),historyLabel=$('historyPickerLabel');
   if(dinnerLabel)dinnerLabel.textContent=dinner?dinner.name:'先添加菜谱';
-  if(historyLabel)historyLabel.textContent=historyRecipe?('已选 '+historyRecipe.name+'，可再选一道'):'手动填写菜名';
+  if(historyLabel)historyLabel.textContent=picked.length?('已选 '+picked.length+' 道：'+picked.map(r=>r.name).join('、')):'点这里多选菜，或手动填写';
+  const done=$('pickerDoneBtn');if(done)done.textContent=picked.length?('选好了（'+picked.length+' 道）'):'选好了';
 }
 function openRecipePicker(target){
   recipePickerTarget=target==='history'?'history':'dinner';
+  if(recipePickerTarget==='history'){
+    const typed=splitDishNames($('historyDish')?$('historyDish').value:'');
+    recipes.forEach(r=>{if(typed.includes(r.name))selectedHistoryRecipeIds.add(r.id)});
+  }
+  const t=$('pickerTitle');if(t)t.textContent=recipePickerTarget==='history'?'选菜（可多选）':'选一道菜';
+  const f=$('pickerFooter');if(f)f.style.display=recipePickerTarget==='history'?'':'none';
   syncPickerLabels();
   renderRecipePicker();
   $('recipePickerModal').classList.add('show');
@@ -439,22 +448,22 @@ function openRecipePicker(target){
 function closeRecipePicker(){$('recipePickerModal').classList.remove('show')}
 function renderRecipePicker(){
   const list=$('recipePickerList');if(!list)return;
-  const selectedId=recipePickerTarget==='history'?selectedHistoryRecipeId:selectedDinnerRecipeId;
+  const selectedId=recipePickerTarget==='history'?null:selectedDinnerRecipeId;
   let html='';
   if(recipePickerTarget==='history'){
-    html+=`<button type="button" class="picker-item${selectedId?'':' selected'}" onclick="pickRecipe('')">
+    html+=`<button type="button" class="picker-item" onclick="pickRecipe('')">
       <span class="picker-photo">✍️</span>
-      <span class="picker-info"><b>手动填写菜名</b><span class="picker-meta"><span>不关联菜谱，自己填</span></span></span>
-      <span class="picker-check">${selectedId?'':'✓'}</span>
+      <span class="picker-info"><b>手动填写菜名</b><span class="picker-meta"><span>不关联菜谱，自己填（已选的菜保留）</span></span></span>
+      <span class="picker-check"></span>
     </button>`;
   }
   if(!recipes.length){
-    html+='<div class="empty"><img class="empty-cat" src="cat.png?v=16" alt="浪浪"><br>浪浪抱着空碗等开饭 🐾<br>还没有菜谱，先添加一道拿手菜吧 ✨</div>';
+    html+='<div class="empty"><img class="empty-cat" src="cat.png?v=17" alt="浪浪"><br>浪浪抱着空碗等开饭 🐾<br>还没有菜谱，先添加一道拿手菜吧 ✨</div>';
     if(recipePickerTarget==='dinner')html+='<button type="button" class="primary wide" onclick="closeRecipePicker();openAdd()">＋ 添加菜谱</button>';
     list.innerHTML=html;return;
   }
   html+=recipes.map(r=>{
-    const selected=r.id===selectedId;
+    const selected=recipePickerTarget==='history'?selectedHistoryRecipeIds.has(r.id):r.id===selectedId;
     const calories=r.calories!=null&&r.calories!==''?`<span>🔥 ${Math.round(Number(r.calories))} 千卡</span>`:'';
     return `<button type="button" class="picker-item${selected?' selected':''}" onclick="pickRecipe('${esc(r.id)}')">
       <span class="picker-photo">${r.photo_url?`<img src="${esc(r.photo_url)}" alt="">`:(emojis[r.category]||'🍽️')}</span>
@@ -466,12 +475,15 @@ function renderRecipePicker(){
 }
 function pickRecipe(id){
   if(recipePickerTarget==='history'){
-    selectedHistoryRecipeId=id||'';
-    const r=recipes.find(x=>x.id===selectedHistoryRecipeId);
-    if(r){const cur=$('historyDish').value.split(/[、，,；;]/).map(x=>x.trim()).filter(Boolean);if(!cur.includes(r.name))cur.push(r.name);$('historyDish').value=cur.join('、')}
-  }else{
-    selectedDinnerRecipeId=id||'';
+    if(!id){syncPickerLabels();closeRecipePicker();return}
+    const r=recipes.find(x=>x.id===id);if(!r)return;
+    let cur=splitDishNames($('historyDish').value);
+    if(selectedHistoryRecipeIds.has(id)){selectedHistoryRecipeIds.delete(id);cur=cur.filter(n=>n!==r.name)}
+    else{selectedHistoryRecipeIds.add(id);if(!cur.includes(r.name))cur.push(r.name)}
+    $('historyDish').value=cur.join('、');
+    syncPickerLabels();renderRecipePicker();return; // 多选：不关闭面板
   }
+  selectedDinnerRecipeId=id||'';
   syncPickerLabels();
   closeRecipePicker();
 }
@@ -789,7 +801,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&household
 /* ---------- 今晚吃什么 ---------- */
 function renderChoices(){
   const dinnerCat=$('dinnerCat');
-  if(dinnerCat){const target=choices.length?'cat-full.png?v=16':'cat.png?v=16';if(!dinnerCat.src.endsWith('/'+target))dinnerCat.src=target;dinnerCat.alt=choices.length?'浪浪的碗满啦':'浪浪抱着空碗'}
+  if(dinnerCat){const target=choices.length?'cat-full.png?v=17':'cat.png?v=17';if(!dinnerCat.src.endsWith('/'+target))dinnerCat.src=target;dinnerCat.alt=choices.length?'浪浪的碗满啦':'浪浪抱着空碗'}
   syncPickerLabels();
   if($('recipePickerModal')&&$('recipePickerModal').classList.contains('show'))renderRecipePicker();
   const list=$('choiceList');if(!list)return;
@@ -862,12 +874,22 @@ function splitDishNames(t){return String(t||'').split(/[、，,；;+＋/]/).map(
 function dishesOf(h){
   const note=String(h.note||'');
   const m=note.match(/\[dishes:([^\]]+)\]/);
-  if(m)return splitDishNames(m[1].replace(/\|/g,'、'));
+  if(m)return [...new Set(splitDishNames(m[1].replace(/\|/g,'、')))];
   const names=splitDishNames(h.dish_name);
-  if(names.length>1)return names;
-  // 旧记录兼容：菜名只有一道、备注里写了「卷酸辣土豆丝、青椒肉丝、韭黄炒肉；…」时拆出来
-  const wrap=stripCost(note).match(/^(?:卷|包括|包含|有)([^；。]+)/);
-  if(wrap){const extra=splitDishNames(wrap[1]);if(extra.length)return [h.dish_name,...extra.filter(x=>x!==h.dish_name)]}
+  if(names.length>1)return [...new Set(names)];
+  const clean=stripCost(note);
+  // 旧记录兼容：备注「卷酸辣土豆丝、青椒肉丝、韭黄炒肉；分菜开销：…」拆成四道
+  const wrap=clean.match(/(?:^|[；;。])\s*(?:卷|包括|包含|还有)([^；。]+)/);
+  if(wrap){
+    const extra=splitDishNames(wrap[1]).map(x=>x.replace(/[0-9]+(?:\.[0-9]+)?元?$/,'').trim()).filter(x=>x&&!/^[0-9.]+元?$/.test(x));
+    if(extra.length)return [...new Set([h.dish_name,...extra])];
+  }
+  const splitCost=clean.match(/分菜开销[:：]([^；。]+)/);
+  if(splitCost){
+    const extra=splitDishNames(splitCost[1]).map(x=>x.replace(/[0-9]+(?:\.[0-9]+)?元?$/,'').trim()).filter(Boolean)
+      .map(x=>(x==='卷饼'||x==='饼')?h.dish_name:x);
+    if(extra.length>1)return [...new Set([h.dish_name,...extra])];
+  }
   return names.length?names:[h.dish_name];
 }
 function caloriesOfDish(name,h){const r=recipes.find(x=>x.name===name)||(h&&name===h.dish_name?recipeForHistory(h):null);return r&&r.calories!=null?Number(r.calories):null}
@@ -945,7 +967,7 @@ function renderHistory(){
     h+='<p class="muted" style="margin:8px 0 0">今晚已选：'+choices.map(c=>{const r=recipes.find(x=>x.id===c.recipe_id);return esc(r?r.name:'一道菜')}).join('、')+'</p>';
   }
   if(!items.length){
-    h+='<div class="empty"><img class="empty-cat" src="cat.png?v=16" alt="浪浪"><br>这天还没有记录 🐾<br>'+(selectedDate===today?'去首页选今晚吃什么，会自动记到今天 ✨':'点「记一餐」补上这天吃过的 ✨')+'</div>';
+    h+='<div class="empty"><img class="empty-cat" src="cat.png?v=17" alt="浪浪"><br>这天还没有记录 🐾<br>'+(selectedDate===today?'去首页选今晚吃什么，会自动记到今天 ✨':'点「记一餐」补上这天吃过的 ✨')+'</div>';
   }else{
     h+=items.map(x=>{
       const c=isOwner()?parseCost(x.note):null;const note=displayNote(x.note);const names=dishesOf(x);const total=dishCalories(x);
@@ -954,40 +976,83 @@ function renderHistory(){
         +(names.length>1&&total!=null?'<div><span class="cost-chip">🔥 总热量 '+Math.round(total)+' 千卡</span></div>':'')
         +(c!=null?'<div><span class="cost-chip">🧾 '+fmtMoney(c)+'</span></div>':'')
         +(note?'<small>'+esc(note)+'</small>':'')+'<small>点菜名看热量详情</small></div>'
-        +'<button class="tiny" onclick="deleteHistory(\''+x.id+'\')">删除</button></div>';
+        +'<div style="display:flex;flex-direction:column;gap:8px"><button class="tiny" onclick="openHistoryAdd(\''+String(x.eat_date).slice(0,10)+'\',\''+x.id+'\')">＋ 补菜</button><button class="tiny" onclick="deleteHistory(\''+x.id+'\')">删除</button></div></div>';
     }).join('');
   }
   detail.innerHTML=h;
 }
-function openHistoryAdd(ds){
+function buildHistoryNote(dishNames,text,costTotal){
+  let note='[dishes:'+dishNames.join('|')+']'+(text?' '+text:'');
+  if(costTotal!=null&&costTotal>0)note='[cost:'+Number(costTotal).toFixed(2)+'] '+note;
+  return note;
+}
+function rebuildHistoryTargets(mergeId){
+  const ds=$('historyDate').value||selectedDate||todayStr();
+  const items=historyOn(ds);
+  const field=$('historyTargetField'),sel=$('historyTarget');
+  if(!items.length){field.style.display='none';sel.innerHTML='<option value="">新建一餐</option>';sel.value='';syncHistoryTarget();return}
+  field.style.display='';
+  sel.innerHTML=items.map(x=>'<option value="'+x.id+'">补到这一餐：'+esc(dishesOf(x).join('、'))+'</option>').join('')+'<option value="">新建一餐（单独记）</option>';
+  sel.value=mergeId&&items.some(x=>x.id===mergeId)?mergeId:(items.length===1?items[0].id:'');
+  syncHistoryTarget();
+}
+function syncHistoryTarget(){
+  const sel=$('historyTarget'),hint=$('historyTargetHint'),title=$('historyModalTitle'),costLabel=$('historyCostLabel');
+  const target=sel&&sel.value?history.find(x=>x.id===sel.value):null;
+  if(title)title.textContent=target?'补记到这一餐':'补记一餐';
+  if(hint)hint.textContent=target?('这一餐已有：'+dishesOf(target).join('、')+'。新选的菜会合并进来一起显示。'):'这天还没有这一餐，会新建一条记录。';
+  if(costLabel)costLabel.textContent=target?'追加费用（元，可选填，只有你能看到，会加到这一餐原费用上）':'买菜费用（元，可选填，只有你能看到）';
+}
+function openHistoryAdd(ds,mergeId){
   $('historyForm').reset();
   $('historyDate').value=ds||selectedDate||todayStr();
-  selectedHistoryRecipeId='';
+  selectedHistoryRecipeIds=new Set();
   applyCostVisibility();
+  rebuildHistoryTargets(mergeId||'');
   syncPickerLabels();
   $('historyModal').classList.add('show');
 }
 function closeHistoryAdd(){$('historyModal').classList.remove('show')}
 async function saveHistory(e){
   e.preventDefault();
-  const dishNames=splitDishNames($('historyDish').value);
-  const dish=dishNames.join('、');
-  if(!dish){toast('请填写菜名');return}
+  const dishNames=[...new Set(splitDishNames($('historyDish').value))];
+  if(!dishNames.length){toast('请填写菜名');return}
   const btn=$('historyForm').querySelector('[type=submit]');btn.disabled=true;btn.textContent='保存中…';
   try{
-    const {error}=await sb.from('meal_history').insert({
-      household_id:household.id,
-      eat_date:$('historyDate').value||todayStr(),
-      dish_name:dish,
-      recipe_id:dishNames.length===1?(selectedHistoryRecipeId||(recipes.find(r=>r.name===dishNames[0])||{}).id||null):null,
-      note:noteWithCost('[dishes:'+dishNames.join('|')+'] '+$('historyNote').value.trim(),$('historyCost')?$('historyCost').value:''),
-      created_by:user.id
-    });
-    if(error)throw error;
-    const savedDate=$('historyDate').value;closeHistoryAdd();
-    if(savedDate)selectedDate=savedDate;
-    await loadHistory();
-    toast('记好了：'+dish);
+    const eatDate=$('historyDate').value||todayStr();
+    const targetId=$('historyTarget')?$('historyTarget').value:'';
+    const target=targetId?history.find(x=>x.id===targetId):null;
+    const newCost=isOwner()?parseFloat($('historyCost')?$('historyCost').value:''):NaN;
+    if(target){
+      const merged=[...new Set([...dishesOf(target),...dishNames])];
+      const oldText=stripCost(target.note);
+      const addText=$('historyNote').value.trim();
+      const text=[oldText,addText].filter(Boolean).join('；');
+      const oldCost=parseCost(target.note);
+      const costTotal=(oldCost||0)+(newCost>0?newCost:0);
+      const {error}=await sb.from('meal_history').update({
+        dish_name:merged.join('、'),
+        recipe_id:merged.length===1?(target.recipe_id||(recipes.find(r=>r.name===merged[0])||{}).id||null):null,
+        note:buildHistoryNote(merged,text,costTotal>0?costTotal:null)
+      }).eq('id',target.id);
+      if(error)throw error;
+      closeHistoryAdd();selectedDate=eatDate;
+      await loadHistory();
+      toast('已补到这一餐：'+merged.join('、'));
+    }else{
+      const {error}=await sb.from('meal_history').insert({
+        household_id:household.id,
+        eat_date:eatDate,
+        dish_name:dishNames.join('、'),
+        recipe_id:dishNames.length===1?((recipes.find(r=>r.name===dishNames[0])||{}).id||null):null,
+        note:buildHistoryNote(dishNames,$('historyNote').value.trim(),newCost>0?newCost:null),
+        created_by:user.id
+      });
+      if(error)throw error;
+      closeHistoryAdd();selectedDate=eatDate;
+      await loadHistory();
+      toast('记好了：'+dishNames.join('、'));
+    }
   }catch(err){console.error(err);toast('保存失败：'+(err.message||err))}
   finally{btn.disabled=false;btn.textContent='保存记录'}
 }
@@ -1065,7 +1130,7 @@ function renderRecipes(){
   const arr=recipes.filter(r=>(r.name+(r.ingredients||'')).toLowerCase().includes(q));
   const isMember=memberRole==='member';
   $('recipeCount').textContent=`(${recipes.length} 道)`;
-  $('recipeList').innerHTML=arr.length?arr.map(r=>`<div class="recipe"><div class="photo">${r.photo_url?`<img src="${esc(r.photo_url)}" alt="">`:emojis[r.category]||'🍽️'}</div><div class="recipe-info"><b>${esc(r.name)}</b><span class="chip">${esc(r.category||'家常菜')}</span>${r.calories!=null?'<span class="chip">'+Math.round(r.calories)+' 千卡</span>':''}<span class="recipe-meta">${r.cook_time?r.cook_time+'分钟 · ':''}${esc((r.ingredients||'暂无食材').replace(/\n/g,'、').slice(0,28))}</span></div><div class="recipe-actions">${isMember?'':`<button class="tiny" onclick="editRecipe('${r.id}')">编辑</button>`}<button class="tiny" onclick="viewRecipe('${r.id}')">详情</button>${isMember?'':`<button class="tiny" onclick="deleteRecipe('${r.id}')">删除</button>`}</div></div>`).join(''):'<div class="empty"><img class="empty-cat" src="cat-wave.png?v=16" alt="浪浪"><br>浪浪抱着空碗等开饭 🐾<br>还没有菜谱，添加你们的第一道拿手菜吧 ✨</div>';
+  $('recipeList').innerHTML=arr.length?arr.map(r=>`<div class="recipe"><div class="photo">${r.photo_url?`<img src="${esc(r.photo_url)}" alt="">`:emojis[r.category]||'🍽️'}</div><div class="recipe-info"><b>${esc(r.name)}</b><span class="chip">${esc(r.category||'家常菜')}</span>${r.calories!=null?'<span class="chip">'+Math.round(r.calories)+' 千卡</span>':''}<span class="recipe-meta">${r.cook_time?r.cook_time+'分钟 · ':''}${esc((r.ingredients||'暂无食材').replace(/\n/g,'、').slice(0,28))}</span></div><div class="recipe-actions">${isMember?'':`<button class="tiny" onclick="editRecipe('${r.id}')">编辑</button>`}<button class="tiny" onclick="viewRecipe('${r.id}')">详情</button>${isMember?'':`<button class="tiny" onclick="deleteRecipe('${r.id}')">删除</button>`}</div></div>`).join(''):'<div class="empty"><img class="empty-cat" src="cat-wave.png?v=17" alt="浪浪"><br>浪浪抱着空碗等开饭 🐾<br>还没有菜谱，添加你们的第一道拿手菜吧 ✨</div>';
 }
 function editRecipe(id){
   if(memberRole==='member')return;
